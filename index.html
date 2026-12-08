@@ -87,13 +87,13 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
   </div>
 </header>
 <nav class="tabs" id="tabs">
-  <button class="tab on" data-tab="pdf">PDF 편집</button>
+  <button class="tab on" data-tab="help">사용 안내</button>
+  <button class="tab" data-tab="pdf">PDF 편집</button>
   <button class="tab" data-tab="img">사진 변환</button>
   <button class="tab" data-tab="col">사진 콜라주</button>
   <button class="tab" data-tab="sig">서명·도장</button>
   <button class="tab" data-tab="qr">QR 코드</button>
   <button class="tab" data-tab="av">소리 추출·다듬기</button>
-  <button class="tab" data-tab="help">사용 안내</button>
 </nav>
 
 <!-- ================= PDF 편집 ================= -->
@@ -118,7 +118,7 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
 .ic:hover{border-color:var(--acc)}
 .ic.d{color:var(--danger)}
 </style>
-<section id="tab-pdf">
+<section id="tab-pdf" hidden>
 <div class="bar">
 <div class="in">
   <div class="grp">
@@ -488,37 +488,38 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
 </main>
 </section>
 
-<section id="tab-help" hidden>
+<section id="tab-help">
 <main>
-<style>.help{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.help .panel h3{margin:0;font-size:16px}.help .panel p,.help .panel li{font-size:14px;margin:0}.help ul{margin:0;padding-left:18px}</style>
+<style>.help .go{cursor:pointer;transition:transform .12s,box-shadow .12s}.help .go:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(150,120,200,.18)}.help .gobtn{align-self:flex-start;margin-top:4px}.help .intro{grid-column:1/-1;text-align:center;padding:6px 0 2px}.help .intro b{font-size:18px}.help{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.help .panel h3{margin:0;font-size:16px}.help .panel p,.help .panel li{font-size:14px;margin:0}.help ul{margin:0;padding-left:18px}</style>
 <div class="help">
+  <div class="intro"><b>무엇을 하고 싶으세요?</b><br><span class="lbl">아래 카드를 누르면 그 기능으로 바로 이동해요. 위쪽 탭으로 언제든 다른 기능으로 옮길 수 있어요.</span></div>
   <div class="panel" style="background:var(--sel)"><h3>처음 쓰실 때</h3><ul>
     <li>설치 없이 이 웹 주소로 바로 써요. 즐겨찾기 해 두면 편해요.</li>
     <li>PC의 크롬·엣지·웨일을 권장해요. 휴대폰 메신저 안에서 열면 저장이 안 될 수 있어요.</li>
     <li>만든 파일은 브라우저의 <b>다운로드 폴더</b>에 저장돼요.</li>
     <li>고른 파일은 서버로 보내지지 않고 이 컴퓨터의 브라우저 안에서만 처리돼요.</li></ul></div>
-  <div class="panel"><h3>PDF 편집</h3><ul>
+  <div class="panel go" data-go="pdf"><h3>PDF 편집</h3><ul>
     <li>여러 PDF·사진을 넣으면 한 줄로 이어져요. 끌어서 순서를 바꾸고 저장하면 합쳐집니다.</li>
     <li>카드를 두 번 누르면 <b>쪽 꾸미기</b>: 가리기 상자, 서명·도장, 글자 넣기.</li>
     <li><b>나누기</b>에서 몇 쪽씩 나누고 이름 목록을 붙이면 학생별 파일이 돼요.</li>
     <li><b>저장</b>에서 용량 줄이기, 흑백, 모아 찍기, 쪽 번호, 워터마크, 양면 인쇄용 짝수 맞추기를 골라요.</li>
-    <li>가리기 상자를 쓴 쪽은 사진으로 바뀌어 저장돼서 원래 글자가 남지 않아요.</li></ul></div>
+    <li>가리기 상자를 쓴 쪽은 사진으로 바뀌어 저장돼서 원래 글자가 남지 않아요.</li></ul><button class="btn pri gobtn" data-go="pdf">PDF 편집 열기 →</button></div>
   <div class="panel" style="background:var(--sky)"><h3>사진</h3><ul>
     <li><b>사진 변환</b>: 아이폰 HEIC → JPG, 크기·용량 줄이기. ‘최대 용량’으로 업로드 제한에 맞춰요.</li>
     <li><b>가리기</b>: 학생 얼굴·이름표를 모자이크하거나 스티커로 덮어요.</li>
     <li>변환한 사진에서는 촬영 위치(GPS) 같은 사진 정보가 지워져요.</li>
-    <li><b>콜라주</b>: 활동 사진을 한 장에 모아 PNG·PDF로. 사진을 두 번 누르면 얼굴 가리기.</li></ul></div>
-  <div class="panel" style="background:var(--pink)"><h3>서명·도장</h3><ul>
+    <li><b>콜라주</b>: 활동 사진을 한 장에 모아 PNG·PDF로. 사진을 두 번 누르면 얼굴 가리기.</li></ul><div class="grp"><button class="btn pri gobtn" data-go="img">사진 변환·가리기 열기 →</button><button class="btn pri gobtn" data-go="col">콜라주 열기 →</button></div></div>
+  <div class="panel go" data-go="sig" style="background:var(--pink)"><h3>서명·도장</h3><ul>
     <li>이름을 넣으면 여러 모양이 나와요. 고른 것을 <b>보관함</b>에 넣으면 PDF 쪽 꾸미기에서 바로 붙일 수 있어요.</li>
     <li>보관함은 이 컴퓨터의 이 브라우저에만 남아요.</li>
-    <li><b>본인 이름으로만</b> 쓰세요. 법적 효력이 필요한 서류에는 실제 서명·도장을 쓰세요.</li></ul></div>
-  <div class="panel" style="background:var(--mint)"><h3>QR 코드</h3><ul>
+    <li><b>본인 이름으로만</b> 쓰세요. 법적 효력이 필요한 서류에는 실제 서명·도장을 쓰세요.</li></ul><button class="btn pri gobtn" data-go="sig">서명·도장 열기 →</button></div>
+  <div class="panel go" data-go="qr" style="background:var(--mint)"><h3>QR 코드</h3><ul>
     <li>링크를 넣으면 바로 만들어져요. 아래 설명 글도 붙일 수 있어요.</li>
-    <li>‘여러 개 한꺼번에’에 <b>설명 | 링크</b>를 줄마다 쓰면 A4 인쇄용으로 한 번에 만들어요.</li></ul></div>
-  <div class="panel" style="background:var(--butter)"><h3>소리 추출·다듬기</h3><ul>
+    <li>‘여러 개 한꺼번에’에 <b>설명 | 링크</b>를 줄마다 쓰면 A4 인쇄용으로 한 번에 만들어요.</li></ul><button class="btn pri gobtn" data-go="qr">QR 코드 열기 →</button></div>
+  <div class="panel go" data-go="av" style="background:var(--butter)"><h3>소리 추출·다듬기</h3><ul>
     <li>영상에서 소리만 뽑아 MP3·WAV로 저장해요.</li>
     <li><b>다듬기</b>: 앞뒤 자르기, 작은 소리 키우기, 시작과 끝 부드럽게. MP3·WAV 파일도 넣을 수 있어요.</li>
-    <li>긴 영상은 시간이 걸리고, 1시간이 넘으면 메모리가 부족할 수 있어요.</li></ul></div>
+    <li>긴 영상은 시간이 걸리고, 1시간이 넘으면 메모리가 부족할 수 있어요.</li></ul><button class="btn pri gobtn" data-go="av">소리 추출·다듬기 열기 →</button></div>
   <div class="panel"><h3>안 될 때</h3><ul>
     <li>‘암호가 걸린 PDF’는 열 수 없어요. 열람 암호를 푼 뒤 넣어 주세요.</li>
     <li>편집이 제한된 PDF는 저장할 때 사진 방식으로 바뀌어 저장돼요.</li>
@@ -529,7 +530,7 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
 </section>
 
 <footer class="foot">
-  <b>달보드레쌤 제작</b> · v1.1 (2026. 12. 8.)<br>
+  <b>달보드레쌤 제작</b> · v1.2 (2026. 12. 8.)<br>
   달보드레쌤이 작성한 부분은 비상업적 용도라면 누구나 자유롭게 수정하고 배포할 수 있습니다. 함께 들어 있는 공개 소스와 글꼴은 각자의 라이선스를 따릅니다.
   <details style="margin-top:8px;text-align:left"><summary style="cursor:pointer;text-align:center">사용한 공개 소스와 라이선스 보기</summary>
   <div style="font-size:12px;line-height:1.6;margin-top:10px">
@@ -1301,15 +1302,24 @@ async function readImage(file){
 }
 
 /* ================= 탭 ================= */
-let curTab='pdf';
+let curTab='help';
 function showTab(t){
   curTab=t;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
-  ['pdf','img','col','sig','qr','av','help'].forEach(k=>$('#tab-'+k).hidden=k!==t);
+  TABS.forEach(k=>$('#tab-'+k).hidden=k!==t);
   if(t==='sig')sigRender();
   if(t==='col')colRender();
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);setHash(b.dataset.tab)});
+const TABS=['help','pdf','img','col','sig','qr','av'];
+function setHash(t){try{history.replaceState(null,'',t==='help'?location.pathname+location.search:'#'+t)}catch(e){}}
+document.querySelector('#tab-help').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(!g)return;
+  e.stopPropagation();showTab(g.dataset.go);setHash(g.dataset.go);window.scrollTo(0,0);
+});
+function fromHash(){const h=(location.hash||'').slice(1);if(TABS.includes(h))showTab(h)}
+window.addEventListener('hashchange',fromHash);
+fromHash();
 
 /* ================= 그림 저장소 · 서명 보관함 ================= */
 const store={};let sid=0;
