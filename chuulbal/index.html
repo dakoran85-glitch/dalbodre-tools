@@ -168,8 +168,8 @@ button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;p
       <div class="note" id="tvNet">연결 서버 접속 중…</div>
       <div id="tvSetBox" style="margin-top:16px">
         <div class="set">
-          <div><label>게임 시간</label><select id="sDur"><option value="120">2분</option><option value="180" selected>3분</option><option value="300">5분</option></select></div>
-          <div><label>벽 간격</label><select id="sGap"><option value="5">5초 (빠름)</option><option value="7" selected>7초</option><option value="9">9초 (여유)</option></select></div>
+          <div><label>게임 시간</label><select id="sDur"><option value="60">1분</option><option value="120">2분</option><option value="180" selected>3분</option><option value="300">5분</option></select></div>
+          <div><label>벽 간격</label><select id="sGap"><option value="3">3초 (아주 빠름)</option><option value="5">5초 (빠름)</option><option value="7" selected>7초</option><option value="9">9초 (여유)</option></select></div>
           <div><label>통과 기준</label><select id="sThr"><option value="70">70%</option><option value="80" selected>80%</option><option value="90">90%</option></select></div>
           <div><label>틀 난이도</label><select id="sDiff"><option value="1">쉬움</option><option value="2" selected>보통</option><option value="3">어려움</option></select></div>
         </div>
@@ -463,7 +463,7 @@ function judge(now){
   const p = (el - i*gapMs)/gapMs;
   G.pct = scorePose(LM, G.wall.a);
   if (!G.res){
-    if (G.pct >= G.thr){ G.hold = G.hold || now; if (now - G.hold >= HOLD) resolveWall(true, el); }
+    if (G.pct >= G.thr){ G.hold = G.hold || now; if (now - G.hold >= Math.min(HOLD, gapMs*.3)) resolveWall(true, el); }
     else G.hold = 0;
     if (!G.res && p >= .97) resolveWall(false, el);
   }
