@@ -76,6 +76,29 @@ a{color:var(--y)}
 .lane.flash{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 .tvtime{font-size:64px;font-weight:900}
 .feed{color:var(--mut);font-size:14px;line-height:1.7;max-height:160px;overflow:hidden}
+#tvGame{padding:10px 12px;height:100dvh;display:flex;flex-direction:column;min-height:0}
+.tgTop{display:flex;align-items:center;gap:14px;padding:2px 4px 8px}
+.logo{font-size:26px;font-weight:900}.logo i{font-style:normal;color:var(--y)}
+button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+.tgMain{flex:1;display:grid;grid-template-columns:1fr minmax(220px,22vw);gap:10px;min-height:0}
+.tgStage{position:relative;border-radius:14px;overflow:hidden;background:#211f2c;min-height:0}
+#tgCv{position:absolute;inset:0;width:100%;height:100%}
+.tgTime{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:12px}
+.tgTime span{color:#ccc;font-size:15px}.tgTime b{font-size:clamp(32px,4.5vw,64px);font-weight:900;color:var(--y);text-shadow:0 3px 10px #000}
+.tgRank{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tgRank h3{margin:0;background:var(--y);color:#111;text-align:center;padding:12px;font-size:22px;font-weight:900}
+#tgList{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.rkRow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;background:#26262a;border-radius:10px;padding:10px;border-left:6px solid}
+.rkRow .n{font-size:26px;color:var(--y);text-align:center}.rkRow .nm{font-weight:900;font-size:19px}
+.rkRow .nm small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.rkRow .bar{height:6px;background:#fff1;border-radius:6px;margin-top:5px;overflow:hidden}.rkRow .bar i{display:block;height:100%;transition:width .2s}
+.rkRow .w{font-size:32px}.rkRow .w small{font-size:12px;color:var(--mut);margin-left:2px}
+.rkRow.off{opacity:.45}
+.tgOv{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center}
+.tgOv .box{background:var(--card);border-radius:18px;padding:26px;min-width:min(440px,90%)}
+.fin{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;font-size:26px;padding:10px 12px;border-left:6px solid;background:#26262a;border-radius:10px;margin:8px 0}
+.fin em{font-style:normal;font-weight:900}
+@media (max-width:820px){.tgMain{grid-template-columns:1fr;grid-template-rows:1fr auto}.tgRank{max-height:30vh}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -121,6 +144,19 @@ a{color:var(--y)}
   <div class="overlay" id="ov" hidden><div class="box" id="ovBox"></div></div>
 </section>
 
+<!-- TV 게임 화면 -->
+<section class="screen" id="tvGame" hidden>
+  <div class="tgTop"><b class="logo">추울발 <i>드림팀!</i></b><span class="note" id="tgInfo"></span><span style="flex:1"></span><span class="note" id="tgNet"></span><button class="sm" id="tgFs">전체화면</button><button class="sm" id="tgSnd">소리 켬</button></div>
+  <div class="tgMain">
+    <div class="tgStage"><canvas id="tgCv"></canvas>
+      <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd">지금 끝내기</button></div>
+      <div class="tgOv" id="tgOv" hidden></div>
+    </div>
+    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div></aside>
+  </div>
+  <p class="note" style="margin:6px 4px 0">카메라 영상은 각 기기 안에서만 쓰여요. TV에는 모둠 번호, 깬 벽 수, 자세(관절 위치)만 와요.</p>
+</section>
+
 <!-- TV -->
 <section class="screen" id="tv" hidden>
   <div class="tvgrid">
@@ -158,8 +194,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function show(id){ document.querySelectorAll('.screen').forEach(e => e.hidden = e.id !== id); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
-let AC;
+let AC, SOUND = true;
 function tone(f, d = .15, type = 'square', v = .08){
+  if (!SOUND) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const o = AC.createOscillator(), g = AC.createGain();
@@ -268,6 +305,13 @@ function scorePose(L, target){
   const pa = playerAngles(L); let s=0, w=0;
   pa.forEach((p,k)=>{ const d=adiff(p.a,target[k]); const sc = p.v<.35 ? 0 : Math.max(0, Math.min(1, 1-(d-12)/38)); s+=W8[k]*sc; w+=W8[k]; });
   return Math.round(s/w*100);
+}
+const KPI = [0,11,12,13,14,15,16,23,24,25,26,27,28];
+function packKp(L){ // TV로 보내는 관절 좌표(영상 아님). 엉덩이 중심 기준, 몸통 길이로 정규화
+  if (!L || [11,12,23,24].some(i => L[i][2] < .4)) return null;
+  const hc = [(L[23][0]+L[24][0])/2, (L[23][1]+L[24][1])/2], sc = [(L[11][0]+L[12][0])/2, (L[11][1]+L[12][1])/2];
+  const k = BONE.torso / (Math.hypot(hc[0]-sc[0], hc[1]-sc[1]) || 1);
+  return KPI.map(i => [Math.round((L[i][0]-hc[0])*k*100)/100, Math.round((L[i][1]-hc[1])*k*100)/100]);
 }
 function fullBody(L){ return L && [0,11,12,23,24,27,28].every(i => L[i][2] > .5) && [11,12,27,28].every(i => L[i][3]); }
 
@@ -397,11 +441,16 @@ function startRound(cfg, elapsedMs = 0){
   Object.assign(G, { gap:cfg.gap, dur:cfg.dur, thr:cfg.thr, seq:seqFor(cfg.seed, cfg.diff, Math.ceil(cfg.dur/cfg.gap)+2),
     t0:performance.now()-elapsedMs, idx:-1, wall:null, res:null, passed:0, lastPass:0, hold:0, phase:'play', seed:cfg.seed });
   $('#hThr').style.left = G.thr + '%'; $('#hWalls').textContent = 0;
-  overlay(''); banner('시작!', 'var(--y)'); tone(523,.12); setTimeout(()=>tone(784,.2),150);
+  overlay(''); G.cd = 0;
 }
 
 function judge(now){
   const el = now - G.t0, gapMs = G.gap*1000;
+  if (el < 0){
+    const c = Math.ceil(-el/1000); if (c !== G.cd){ G.cd = c; banner(String(c), '#fff', 800); tone(440,.1); }
+    G.pct = scorePose(LM, G.seq[0].a); $('#hTime').textContent = fmt(G.dur); sub('곧 첫 번째 벽이 와요! 첫 친구 준비!'); return -1;
+  }
+  if (G.cd){ G.cd = 0; banner('시작!', 'var(--y)'); tone(784,.2); }
   if (el >= G.dur*1000){ return endRound(); }
   const i = Math.floor(el/gapMs);
   if (i !== G.idx){
@@ -430,7 +479,7 @@ function endRound(){
 }
 
 function drawWall(p, now){
-  if (!G.wall) return;
+  if (!G.wall || p < 0) return;
   const W = cv.width, H = cv.height, img = wallImg(G.wall);
   const maxW = W*.9, maxH = H*.78, ar = img.width/img.height;
   let pw = Math.min(maxW, maxH*ar), ph = pw/ar;
@@ -468,9 +517,7 @@ async function solo(){
   if (!(await enterGame())) return;
   G.phase='cal';
   afterCal = () => {
-    G.phase = 'ready'; let n = 3; sub('');
-    const cd = () => { if (n>0){ banner(String(n),'#fff',700); tone(440,.1); n--; setTimeout(cd,800); } else startRound({seed:Date.now()&0xffff, diff:2, gap:6, thr:80, dur:15*6}); };
-    cd();
+    sub(''); startRound({seed:Date.now()&0xffff, diff:2, gap:6, thr:80, dur:15*6}, -3000);
   };
   onWall = null;
   onEnd = () => { cancelAnimationFrame(raf); overlay(`<h2>연습 끝!</h2><p style="font-size:48px;font-weight:900;margin:10px 0">${G.passed} / 15</p><p class="note">${G.passed>=12?'벽 통과 장인!':G.passed>=7?'좋아요! 한 번 더 하면 더 잘할 수 있어요.':'처음엔 다 그래요. 천천히 자세를 맞춰 봐요.'}</p><div class="row" style="justify-content:center"><button class="btn" id="soloAgain">한 판 더</button><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button></div>`);
@@ -522,7 +569,7 @@ async function team(room, no, name){
   N = net(room, (topic, m) => {
     if (topic !== 'tv') return;
     if ((m.t === 'start' || (m.t === 'state' && m.phase === 'play')) && ['wait','play','end'].includes(G.phase) && !(G.phase==='play' && lastSeed===m.cfg.seed) && !(G.phase==='end' && lastSeed===m.cfg.seed)){
-      lastSeed = m.cfg.seed; startRound(m.cfg, m.t === 'start' ? 0 : m.el);
+      lastSeed = m.cfg.seed; startRound(m.cfg, m.t === 'start' ? -(m.cfg.lead||0) : m.el);
     }
     if (m.t === 'stop' || (m.t === 'state' && m.phase === 'end' && G.phase === 'play')) endRound();
     if (m.t === 'state' && m.phase === 'lobby' && G.phase === 'end') waitRoom();
@@ -534,63 +581,206 @@ async function team(room, no, name){
     sub(`${name} 준비 완료! 선생님이 시작하면 벽이 와요 (방 ${room})`); hello(); };
   onWall = ok => { N.pub('team', {t:'wall', team:no, name, ok, idx:G.idx, walls:G.passed, last:G.lastPass}); };
   onEnd = () => { N.pub('team', {t:'end', team:no, name, walls:G.passed, last:G.lastPass}); banner('끝!','var(--y)',0); sub(`깬 벽 ${G.passed}개! TV에서 순위를 확인해요`); };
-  setInterval(() => { if (G.phase === 'play') N.pub('team', {t:'pg', team:no, name, walls:G.passed, last:G.lastPass, pct:G.pct}); else hello(); if (!conns && G.phase) sub('⚠️ 연결 서버에 접속하지 못했어요. 와이파이를 확인해 주세요'); }, G.phase==='play'?400:500);
+  let tick = 0;
+  setInterval(() => {
+    tick++;
+    if (G.phase === 'play') N.pub('team', {t:'pg', team:no, name, walls:G.passed, last:G.lastPass, pct:G.pct, kp:packKp(LM)});
+    else if (tick % 4 === 0) hello();
+    if (!conns && G.phase && tick % 8 === 0) sub('⚠️ 연결 서버에 접속하지 못했어요. 와이파이를 확인해 주세요');
+  }, 150);
 }
 
 /* ============ 교실 TV ============ */
+const TCOL = ['#ff5a4e','#3fa7ff','#38d17a','#ffb02e','#b57bff','#ff6fb5','#2ee6d6','#c9d64a'];
+const tcol = n => TCOL[(n-1) % TCOL.length];
+const STAND = (()=>{ const f = figure([95,92,85,88,95,90,85,90]); return [f.head,f.shL,f.shR,f.elL,f.elR,f.wrL,f.wrR,f.hpL,f.hpR,f.knL,f.knR,f.anL,f.anR]; })();
+const tvWallCache = new Map();
+function tvWall(pose, N, u){
+  const key = pose.n + '|' + N + '|' + Math.round(u);
+  if (tvWallCache.has(key)) return tvWallCache.get(key);
+  if (tvWallCache.size > 40) tvWallCache.clear();
+  const Lw = u*2.3, Ht = u*2.75, c = document.createElement('canvas');
+  c.width = Math.ceil(N*Lw); c.height = Math.ceil(Ht); const x = c.getContext('2d');
+  x.fillStyle = '#f7c823'; x.fillRect(0,0,c.width,c.height);
+  x.strokeStyle = 'rgba(120,75,0,.4)'; x.lineWidth = Math.max(1,u*.025);
+  const bh = u*.22, bw = u*.5;
+  for (let r=0; r*bh < Ht; r++){ const y = r*bh; x.beginPath(); x.moveTo(0,y); x.lineTo(c.width,y); x.stroke();
+    for (let k=(r%2?bw/2:0); k<c.width; k+=bw){ x.beginPath(); x.moveTo(k,y); x.lineTo(k,y+bh); x.stroke(); } }
+  const f = figure(pose.a);
+  for (let k=0; k<N; k++){
+    const map = p => [k*Lw + Lw/2 + p[0]*u, Ht - u*1.02 + p[1]*u];
+    drawFigure(x, f, map, u*.32, '#6b4700');
+    x.globalCompositeOperation = 'destination-out'; drawFigure(x, f, map, u*.24, '#000'); x.globalCompositeOperation = 'source-over';
+  }
+  x.strokeStyle = '#3d2a00'; x.lineWidth = Math.max(2,u*.05); x.strokeRect(0,0,c.width,c.height);
+  tvWallCache.set(key, c); return c;
+}
+function drawChar(x, kp, ox, oy, u, col){
+  const P = i => [ox + kp[i][0]*u, oy + kp[i][1]*u];
+  x.strokeStyle = x.fillStyle = col; x.lineCap = x.lineJoin = 'round'; x.lineWidth = u*.24;
+  x.beginPath(); [1,2,8,7].forEach((i,k)=>{ const q=P(i); k?x.lineTo(...q):x.moveTo(...q); }); x.closePath(); x.fill(); x.stroke();
+  [[1,3,5],[2,4,6],[7,9,11],[8,10,12]].forEach(ch => { x.beginPath(); ch.forEach((i,k)=>{ const q=P(i); k?x.lineTo(...q):x.moveTo(...q); }); x.stroke(); });
+  const a = P(1), b = P(2), h = P(0); x.beginPath(); x.moveTo((a[0]+b[0])/2,(a[1]+b[1])/2); x.lineTo(...h); x.stroke();
+  x.beginPath(); x.arc(h[0], h[1], u*.2, 0, 7); x.fill();
+}
+
 function tv(){
   show('tv');
   const room = String(1000 + Math.floor(Math.random()*9000));
   $('#tvCode').textContent = room;
   const url = location.origin + location.pathname + '?room=' + room;
   try { const q = qrcode(0,'M'); q.addData(url); q.make(); $('#tvQr').innerHTML = q.createImgTag(6,0); } catch(e){ $('#tvQr').hidden = true; }
-  const teams = new Map(); let phase = 'lobby', cfg = null, t0 = 0, feed = [];
+  const teams = new Map(); let phase = 'lobby', cfg = null, t0 = 0, seq = [], total = 0, curI = -1, lanes = [], fx = [], parts = [], conns = 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const N = net(room, (topic, m) => {
     if (topic !== 'team' || !m.team) return;
-    const t = teams.get(m.team) || {team:m.team, walls:0, last:0, pct:0};
-    Object.assign(t, {name:m.name, seen:Date.now()});
+    const t = teams.get(m.team) || {team:m.team, walls:0, last:0, pct:0, passIdx:-1};
+    Object.assign(t, {name:m.name || m.team+'모둠', seen:Date.now()});
     if (phase === 'play' || phase === 'end'){
       if (m.t === 'pg' || m.t === 'wall' || m.t === 'end'){ t.walls = m.walls; t.last = m.last; }
-      if (m.t === 'pg') t.pct = m.pct;
-      if (m.t === 'wall'){ t.flash = Date.now(); if (m.ok){ feed.unshift(`🧱 ${m.name} 벽 ${m.walls}개째 통과!`); feed = feed.slice(0,6); $('#tvFeed').innerHTML = feed.join('<br>'); tone(880,.08,'sine',.05);} }
-    } else { t.ready = m.ready; }
-    teams.set(m.team, t); render();
-  }, c => $('#tvNet').textContent = c ? `연결 서버 ${c}곳 연결됨 · 아이 기기에서 QR을 찍거나 방 번호를 입력하세요` : '연결 서버 접속 중…');
+      if (m.t === 'pg'){ t.pct = m.pct; t.kp = m.kp || null; }
+      if (m.t === 'wall' && m.ok){ t.passIdx = m.idx; t.passT = performance.now(); tone(880,.08,'sine',.05); }
+    } else t.ready = m.ready;
+    teams.set(m.team, t);
+    if (phase === 'play' && !lanes.includes(t)) lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
+    if (phase === 'lobby') renderLobby();
+  }, c => { conns = c; $('#tvNet').textContent = c ? `연결 서버 ${c}곳 연결됨 · 아이 기기에서 QR을 찍거나 방 번호를 입력하세요` : '연결 서버 접속 중…'; });
   const ranked = () => [...teams.values()].sort((a,b) => b.walls-a.walls || (a.last||1e12)-(b.last||1e12) || a.team-b.team);
-  function render(){
-    const now = Date.now(), list = phase==='lobby' ? [...teams.values()].sort((a,b)=>a.team-b.team) : ranked();
-    $('#tvBoard').innerHTML = list.map((t,i) => {
-      const off = now - (t.seen||0) > 8000;
-      const right = phase==='lobby' ? (t.ready ? '✅' : '📷') : t.walls;
-      const sub = phase==='lobby' ? (off ? '연결 끊김' : t.ready ? '준비 완료' : '카메라 맞추는 중') : (off ? '연결 끊김' : `지금 ${t.pct||0}%`);
-      return `<div class="lane ${off?'off':''} ${now-(t.flash||0)<700?'flash':''}"><div class="rk">${phase==='lobby'?t.team:(i+1)}</div><div><div class="nm">${esc(t.name||t.team+'모둠')}<small>${sub}</small></div>${phase==='lobby'?'':`<div class="bar"><i style="width:${t.pct||0}%"></i></div>`}</div><div class="sc">${right}</div></div>`;
-    }).join('') || '<p class="note">아직 들어온 모둠이 없어요.</p>';
+  const online = t => Date.now() - (t.seen||0) < 6000;
+  function renderLobby(){
+    const list = [...teams.values()].sort((a,b)=>a.team-b.team);
+    $('#tvBoard').innerHTML = list.map(t => `<div class="lane ${online(t)?'':'off'}" style="border-left:6px solid ${tcol(t.team)}"><div class="rk">${t.team}</div><div><div class="nm">${esc(t.name)}<small>${!online(t)?'연결 끊김':t.ready?'준비 완료':'카메라 맞추는 중'}</small></div></div><div class="sc">${t.ready?'✅':'📷'}</div></div>`).join('') || '<p class="note">아직 들어온 모둠이 없어요.</p>';
   }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  function renderRank(){
+    $('#tgList').innerHTML = ranked().map((t,i) => `<div class="rkRow ${online(t)?'':'off'}" style="border-left-color:${tcol(t.team)}"><b class="n">${i+1}</b><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}<small>${online(t)?`지금 ${t.pct||0}%`:'연결 끊김'}</small><div class="bar"><i style="width:${t.pct||0}%;background:${tcol(t.team)}"></i></div></div><b class="w">${t.walls}<small>개</small></b></div>`).join('');
+  }
   function start(){
-    cfg = { seed: Math.floor(Math.random()*1e9), dur:+$('#sDur').value, gap:+$('#sGap').value, thr:+$('#sThr').value, diff:+$('#sDiff').value };
-    teams.forEach(t => { t.walls=0; t.last=0; t.pct=0; });
-    phase = 'play'; t0 = Date.now(); feed = []; $('#tvFeed').innerHTML='';
+    cfg = { seed: Math.floor(Math.random()*1e9), dur:+$('#sDur').value, gap:+$('#sGap').value, thr:+$('#sThr').value, diff:+$('#sDiff').value, lead:3000 };
+    total = Math.floor(cfg.dur/cfg.gap); seq = seqFor(cfg.seed, cfg.diff, total+2);
+    teams.forEach(t => { t.walls=0; t.last=0; t.pct=0; t.passIdx=-1; t.kp=null; });
+    lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
+    phase = 'play'; t0 = Date.now() + cfg.lead; curI = -1; fx = []; parts = []; lastCd = 0;
     N.pub('tv', {t:'start', cfg});
-    $('#tvSetBox').hidden = true; $('#tvAgainBox').hidden = true; $('#tvTitle').textContent = '벽을 통과하라!';
-    tone(523,.15); render();
+    show('tvGame'); $('#tgOv').hidden = true; tone(523,.15);
+    cancelAnimationFrame(rafTv); rafTv = requestAnimationFrame(stage);
   }
   function end(){
+    if (phase !== 'play') return;
     phase = 'end'; N.pub('tv', {t:'stop'});
-    $('#tvTitle').textContent = '🏆 최종 순위'; $('#tvTime').textContent = ''; $('#tvAgainBox').hidden = false; render();
+    const r = ranked(), medal = ['🥇','🥈','🥉'];
+    $('#tgOv').innerHTML = `<div class="box"><h2>🏆 최종 순위</h2>${r.map((t,i)=>`<div class="fin" style="border-left-color:${tcol(t.team)}"><span>${medal[i]||(i+1)}</span><b style="color:${tcol(t.team)}">${esc(t.name)}</b><em>${t.walls}개</em></div>`).join('') || '<p class="note">참가한 모둠이 없어요</p>'}<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="tgAgain">한 판 더</button><button class="btn ghost" id="tgStop">그만하기</button></div></div>`;
+    $('#tgOv').hidden = false;
+    $('#tgAgain').onclick = start;
+    $('#tgStop').onclick = () => { phase='lobby'; cancelAnimationFrame(rafTv); show('tv'); renderLobby(); };
     tone(784,.15); setTimeout(()=>tone(1046,.3),160);
   }
   $('#tvStart').onclick = start;
-  $('#tvAgain').onclick = start;
-  $('#tvStop').onclick = () => { phase='lobby'; $('#tvSetBox').hidden=false; $('#tvAgainBox').hidden=true; $('#tvTitle').textContent='참가 대기 중'; render(); };
+  $('#tgEnd').onclick = () => { if (window.confirm('지금 게임을 끝낼까요?')) end(); };
+  $('#tgFs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); };
+  $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '소리 켬' : '소리 끔'; };
   setInterval(() => {
     const el = phase==='play' ? Date.now()-t0 : 0;
     N.pub('tv', {t:'state', phase, cfg, el});
-    if (phase === 'play' && el >= cfg.dur*1000 + 1500) end();
-    render();
+    if (phase === 'play' && el >= cfg.dur*1000 + 1200) end();
+    if (phase === 'lobby') renderLobby(); else renderRank();
+    $('#tgNet').textContent = conns ? '연결 서버 접속됨' : '연결 끊김'; $('#tgNet').style.color = conns ? 'var(--ok)' : 'var(--bad)';
   }, 1000);
-  setInterval(() => { if (phase === 'play') $('#tvTime').textContent = fmt(cfg.dur - (Date.now()-t0)/1000); }, 250);
-  render();
+  if (DEMO){ for (let k=1;k<=4;k++) teams.set(k,{team:k,name:k+'모둠',walls:0,last:0,pct:0,passIdx:-1,seen:Date.now()+1e9,ready:true,demo:true}); renderLobby(); }
+
+  /* --- 무대 그리기 --- */
+  const cv2 = $('#tgCv'), x = cv2.getContext('2d');
+  const stars = Array.from({length:60}, () => [Math.random(), Math.random()*.9, Math.random()*1.5+.5]);
+  let rafTv = 0, lastCd = 0;
+  function resolveWall(i){
+    const n = lanes.length; if (!n) return; let ok = 0;
+    lanes.forEach((t,k) => {
+      const pass = t.passIdx === i; if (pass) ok++;
+      fx.push({lane:k, text: pass ? '통과!' : '쾅!', col: pass ? '#2ecc71' : '#ff4d4d', t:performance.now()});
+      if (!pass){ t.hitT = performance.now(); spawnBricks(k); }
+    });
+    const big = n === 1 ? (ok ? '통과!' : '쾅!') : ok === n ? '모두 통과!' : ok === 0 ? '쾅!' : `통과 ${ok}/${n}`;
+    fx.push({big, col: ok === n ? '#2ecc71' : ok ? '#f5c518' : '#ff4d4d', t:performance.now()});
+    ok ? sfxPass() : sfxBang();
+  }
+  let geo = null;
+  function spawnBricks(k){
+    if (!geo) return; const {W, floorY, u, Lw, n} = geo, cxl = W/2 + (k-(n-1)/2)*Lw;
+    for (let j=0;j<16;j++) parts.push({x:cxl+(Math.random()-.5)*Lw, y:floorY-Math.random()*u*2.6, vx:(Math.random()-.5)*u*.12, vy:-Math.random()*u*.1, r:Math.random()*6, vr:(Math.random()-.5)*.3, w:u*.5, h:u*.22, life:1});
+  }
+  function stage(){
+    rafTv = requestAnimationFrame(stage);
+    const now = performance.now(), d = Math.min(devicePixelRatio||1, 2);
+    const W = cv2.clientWidth*d, H = cv2.clientHeight*d; if (cv2.width !== W || cv2.height !== H){ cv2.width = W; cv2.height = H; }
+    const el = phase === 'play' ? Date.now()-t0 : (cfg ? cfg.dur*1000 : 0), gapMs = cfg.gap*1000;
+    const n = Math.max(1, lanes.length), horizon = H*.36, floorY = H*.97;
+    const u = Math.min(W*.92/n/2.3, (floorY-horizon)*.98/2.75), Lw = u*2.3, Ht = u*2.75;
+    geo = {W, floorY, u, Lw, n};
+    // 하늘
+    let g = x.createLinearGradient(0,0,0,horizon); g.addColorStop(0,'#1b1a2e'); g.addColorStop(1,'#2e2747'); x.fillStyle = g; x.fillRect(0,0,W,horizon);
+    x.fillStyle = 'rgba(255,255,255,.55)'; stars.forEach(s => x.fillRect(s[0]*W, s[1]*horizon, s[2]*d, s[2]*d));
+    x.fillStyle = '#211f2c'; x.fillRect(0,horizon,W,H-horizon);
+    // 트랙 (원근)
+    const half = (n*Lw + u*.8)/2, Zf = 12, vx = W/2;
+    const py = z => horizon + (floorY-horizon)/z, pw = z => half/z;
+    x.fillStyle = '#b8432f'; x.beginPath(); x.moveTo(vx-pw(1)*1.15, H); x.lineTo(vx+pw(1)*1.15, H); x.lineTo(vx+pw(Zf), py(Zf)); x.lineTo(vx-pw(Zf), py(Zf)); x.closePath(); x.fill();
+    const run = el > 0 ? (el/1000*1.2) % 1 : 0;
+    x.strokeStyle = 'rgba(255,255,255,.28)';
+    for (let k=0;k<14;k++){ const z = 1 + (k + 1 - run)*.8; if (z > Zf) break; x.lineWidth = Math.max(1, 6*d/z); x.beginPath(); x.moveTo(vx-pw(z), py(z)); x.lineTo(vx+pw(z), py(z)); x.stroke(); }
+    // 벽
+    const i = el >= 0 ? Math.floor(el/gapMs) : -1;
+    if (phase === 'play' && i !== curI){ if (curI >= 0) resolveWall(curI); curI = i; }
+    const p = el >= 0 ? (el - i*gapMs)/gapMs : -1;
+    if (phase === 'play' && i >= 0 && i < total){
+      const z = 1 + (Zf-1)*Math.pow(1-p, 1.15), s = 1/z, img = tvWall(seq[i], n, u);
+      const ww = img.width*s, wh = img.height*s, by = py(z);
+      x.drawImage(img, vx-ww/2, by-wh, ww, wh);
+      const left = Math.ceil((1-p)*cfg.gap);
+      x.font = `900 ${Math.round(u*.9*Math.max(.5,s*1.4))}px sans-serif`; x.textAlign = 'center'; x.lineWidth = u*.08; x.strokeStyle = '#111'; x.fillStyle = '#fff';
+      x.strokeText(left, vx, by-wh-u*.15); x.fillText(left, vx, by-wh-u*.15);
+    }
+    // 시작 카운트다운
+    if (phase === 'play' && el < 0){ const c = Math.ceil(-el/1000); if (c !== lastCd){ lastCd = c; tone(440,.1); }
+      x.font = `900 ${Math.round(H*.25)}px sans-serif`; x.textAlign='center'; x.fillStyle='#fff'; x.fillText(c, W/2, H*.45); }
+    // 모둠 캐릭터
+    lanes.forEach((t,k) => {
+      const ox = vx + (k-(n-1)/2)*Lw, oy = floorY - u*1.02;
+      let kp = t.kp;
+      if (t.demo && phase==='play' && i>=0){ const a = seq[Math.max(0,i)].a.map((v,j)=>v+Math.sin(now/400+j+k)*(p<.35||k===3?35:4)); const f = figure(a); kp = [f.head,f.shL,f.shR,f.elL,f.elR,f.wrL,f.wrR,f.hpL,f.hpR,f.knL,f.knR,f.anL,f.anR];
+        if (p>.6 && k!==3 && t.passIdx!==i){ t.passIdx=i; t.walls++; t.last=el; } t.pct = k===3?40:92; }
+      const target = kp || STAND;
+      t.draw = t.draw ? t.draw.map((q,j)=>[q[0]+(target[j][0]-q[0])*.35, q[1]+(target[j][1]-q[1])*.35]) : target.map(q=>q.slice());
+      x.save();
+      const hit = t.hitT ? (now - t.hitT)/700 : 2;
+      if (hit < 1){ x.translate(ox, floorY); x.rotate(Math.sin(hit*Math.PI)*.35*(k%2?1:-1)); x.translate(-ox, -floorY); }
+      const passed = t.passIdx === i && phase === 'play';
+      x.globalAlpha = online(t) || t.demo ? (kp ? .92 : .45) : .25;
+      if (passed){ x.shadowColor = '#2ecc71'; x.shadowBlur = u*.4; }
+      drawChar(x, t.draw, ox, oy, u, tcol(t.team));
+      x.shadowBlur = 0; x.globalAlpha = 1;
+      x.font = `900 ${Math.round(u*.32)}px sans-serif`; x.textAlign='center'; x.fillStyle='rgba(255,255,255,.85)';
+      x.fillText(t.team, ox + (t.draw[1][0]+t.draw[2][0]+t.draw[7][0]+t.draw[8][0])/4*u, oy + (t.draw[1][1]+t.draw[7][1])/2*u + u*.12);
+      x.restore();
+      // 이름표 + 현재 %
+      x.font = `800 ${Math.round(Math.max(12*d,u*.2))}px sans-serif`; x.textAlign='center';
+      const tagY = floorY - u*2.55; x.fillStyle = tcol(t.team); x.fillText(t.name, ox, tagY);
+      if (phase==='play' && el>=0){ x.fillStyle = passed ? '#2ecc71' : '#fff'; x.fillText(passed ? '✓ 통과' : `${t.pct||0}%`, ox, tagY + u*.26); }
+    });
+    // 벽돌 조각
+    parts = parts.filter(b => (b.life -= .012) > 0);
+    parts.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += u*.006; b.r += b.vr; x.save(); x.globalAlpha = Math.min(1,b.life*1.5); x.translate(b.x,b.y); x.rotate(b.r); x.fillStyle='#e8a020'; x.strokeStyle='#6b4700'; x.lineWidth=2; x.fillRect(-b.w/2,-b.h/2,b.w,b.h); x.strokeRect(-b.w/2,-b.h/2,b.w,b.h); x.restore(); });
+    // 글자 효과
+    fx = fx.filter(f => now - f.t < 1100);
+    fx.forEach(f => { const a = 1 - (now-f.t)/1100; x.globalAlpha = a; x.textAlign='center'; x.lineWidth = u*.1; x.strokeStyle='#111'; x.fillStyle=f.col;
+      if (f.big){ x.font = `900 ${Math.round(H*.16)}px sans-serif`; x.strokeText(f.big, W/2, H*.3); x.fillText(f.big, W/2, H*.3); }
+      else { const ox = vx + (f.lane-(n-1)/2)*Lw; x.font = `900 ${Math.round(u*.45)}px sans-serif`; const yy = floorY - u*2.9 - (1-a)*u*.5; x.strokeText(f.text, ox, yy); x.fillText(f.text, ox, yy); }
+      x.globalAlpha = 1; });
+    // 상단 정보
+    if (phase === 'play'){
+      $('#tgInfo').textContent = `벽 ${Math.min(total, Math.max(1, i+1))} / ${total} · 통과 기준 ${cfg.thr}%`;
+      $('#tgTime').textContent = fmt(el < 0 ? cfg.dur : cfg.dur - el/1000);
+    }
+  }
+  renderLobby();
 }
 
 /* ============ 화면 이동 ============ */
@@ -602,6 +792,7 @@ function go(id){
 }
 if (Q.get('room')) go('join');
 if (DEMO && Q.get('demo') === 'solo') solo();
+if (DEMO && Q.get('demo') === 'tv'){ tv(); setTimeout(()=>$('#tvStart').click(), 300); }
 </script>
 </body>
 </html>
