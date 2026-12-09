@@ -136,7 +136,7 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
     <button class="mode" data-go="solo"><b>🧱 TV 없이 연습</b><span>기기 한 대로 벽 15개 도전.</span></button>
     <div class="mode"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 몇 모둠으로 볼까요?</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a></div></div>
   </div>
-  <p class="note card" style="padding:12px 16px">폰은 <b>세로</b>로 세워 두면 전신이 더 잘 잡혀요. 태블릿은 가로·세로 모두 괜찮아요. 크롬, 삼성 인터넷, 사파리에서 동작해요.</p>
+  <p class="note card" style="padding:12px 16px">폰은 <b>세로</b>로 세워 두면 전신이 더 잘 잡혀요. 태블릿은 가로·세로 모두 괜찮아요. 크롬, 삼성 인터넷, 사파리에서 동작해요.<br>💛 인스타그램 <a href="https://www.instagram.com/ji_suns_ai/" target="_blank" rel="noopener">@ji_suns_ai</a> 중학교 체육 선생님이 개발하신 앱을 보고 개선판을 만든 거예요.</p>
 </div></section>
 
 <!-- JOIN -->
@@ -478,7 +478,7 @@ function fullBody(L){ return L && [0,11,12,23,24,27,28].every(i => L[i][2] > .5)
 /* ============ 카메라 + 포즈 인식 ============ */
 const video = $('#video'), cv = $('#cv'), cx = cv.getContext('2d');
 let facing = 'user', stream = null, landmarker = null, lite = false;
-let detGap = 40, lastDet = 0, avgMs = 30, LM = null, LMraw = null;
+let detGap = 40, lastDet = 0, avgMs = 30, LM = null, LMraw = null, LMn = null;
 
 const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rj) => setTimeout(() => rj(new Error(msg)), ms))]);
 function step(t){ const e = document.getElementById('stepTx'); if (e) e.textContent = t; }
@@ -516,15 +516,16 @@ function camRect(){ // 화면을 꽉 채우는 비디오 영역
   return {x:(W-w)/2, y:(H-h)/2, w, h};
 }
 function detect(now){
-  if (DEMO){ LM = fakePose(now); return; }
+  if (DEMO){ LM = fakePose(now); LMn = LM.map(q => [q[0]/cv.width, q[1]/cv.height, 1]); return; }
   if (!landmarker || video.readyState < 2 || now - lastDet < detGap) return;
   lastDet = now; const t0 = performance.now();
   let res; try { res = landmarker.detectForVideo(video, now); } catch(e){ return; }
   const ms = performance.now() - t0; avgMs = avgMs*.9 + ms*.1;
   detGap = Math.max(lite ? 90 : 33, avgMs*1.3);
   const p = res.landmarks && res.landmarks[0];
-  if (!p){ LM = null; return; }
+  if (!p){ LM = null; LMn = null; return; }
   const r = camRect(), mir = facing === 'user';
+  LMn = p.map(l => [mir ? 1-l.x : l.x, l.y, l.visibility ?? 1]);
   LM = p.map(l => [r.x + (mir ? 1-l.x : l.x)*r.w, r.y + l.y*r.h, l.visibility ?? 1, l.x>-.02 && l.x<1.02 && l.y>-.02 && l.y<1.02]);
 }
 let demoScore = 0;
@@ -638,21 +639,87 @@ function endRound(){
   if (G.phase !== 'play') return; G.phase = 'end'; onEnd && onEnd();
 }
 
-function drawWall(p, now){
-  if (!G.wall || p < 0) return;
-  const W = cv.width, H = cv.height, img = wallImg(G.wall, THEMES[G.theme||0].wall);
-  const maxW = W*.9, maxH = H*.78, ar = img.width/img.height;
-  let pw = Math.min(maxW, maxH*ar), ph = pw/ar;
-  const sc = .2 + .8*Math.pow(Math.min(p,1), 1.5);
-  let w = pw*sc, h = ph*sc, x = (W-w)/2, y = H*.53 - h/2, a = .35 + .5*Math.min(p,1);
-  const fx = (now - G.fxT)/400;
-  if (G.res === 'pass'){ a *= Math.max(0, 1-fx); const k = 1+fx*.3; x -= w*(k-1)/2; y -= h*(k-1)/2; w*=k; h*=k; }
-  if (G.res === 'fail' && fx < 1){ x += Math.sin(now/20)*20*(1-fx); }
-  if (a <= 0) return;
-  cx.globalAlpha = a; cx.drawImage(img, x, y, w, h); cx.globalAlpha = 1;
-  // 작은 미리보기(무슨 자세인지)
-  const tw = Math.min(W,H)*.16, th = tw/ar; cx.globalAlpha=.9; cx.drawImage(img, 12, H-th-Math.max(60,H*.09), tw, th); cx.globalAlpha=1;
-  cx.textAlign='left'; cx.font=`${Math.round(tw*.18)}px ${FONT}`; cx.lineWidth=tw*.04; cx.strokeStyle=INK; cx.strokeText(G.wall.n, 12, H-Math.max(60,H*.09)+tw*.22); cx.fillStyle='#fff'; cx.fillText(G.wall.n, 12, H-Math.max(60,H*.09)+tw*.22);
+/* ---- 아이 기기 1인용 화면 ---- */
+const STAND_A = [95,92,85,88,95,90,85,90];
+let OC = null;
+function ring(a, o, u, col, fillA = 0){ // 사람 모양 테두리(안은 비움)
+  const W = cv.width, H = cv.height;
+  if (!OC || OC.width !== W || OC.height !== H){ OC = document.createElement('canvas'); OC.width = W; OC.height = H; }
+  const x = OC.getContext('2d'); x.clearRect(0,0,W,H);
+  const f = figure(a), map = p => [o[0]+p[0]*u, o[1]+p[1]*u];
+  drawFigure(x, f, map, u*.46, INK); drawFigure(x, f, map, u*.38, col);
+  x.globalCompositeOperation = 'destination-out'; drawFigure(x, f, map, u*.26, '#000'); x.globalCompositeOperation = 'source-over';
+  if (fillA > 0){ x.globalAlpha = fillA; drawFigure(x, f, map, u*.26, col); x.globalAlpha = 1; }
+  cx.drawImage(OC, 0, 0);
+}
+function drawGuide(now, ok, prog){ // 처음 몸 인식: 서 있는 사람 모양 안내선
+  const W = cv.width, H = cv.height, u = Math.min(H*.8/2.75, W*.9/1.3), o = [W/2, H*.6];
+  const pulse = ok ? 1 : .75 + .25*Math.sin(now/250);
+  cx.globalAlpha = pulse; ring(STAND_A, o, u, ok ? '#1fbf5f' : '#ffc21a', ok ? .25 + .5*prog : 0); cx.globalAlpha = 1;
+}
+function camCover(x0, y0, w, h){ const vw = video.videoWidth||640, vh = video.videoHeight||480, s = Math.max(w/vw, h/vh); return {x:x0+(w-vw*s)/2, y:y0+(h-vh*s)/2, w:vw*s, h:vh*s}; }
+function drawInset(){ // 오른쪽 위 작은 카메라 창 + 벽 모양 테두리
+  const W = cv.width, H = cv.height, d = W/innerWidth, iw = Math.round(Math.min(W*.34, H*.24)), ih = Math.round(iw*1.3);
+  const x0 = W - iw - 10*d, y0 = 104*d;
+  cx.save(); rr(cx, x0, y0, iw, ih, 14*d); cx.clip();
+  cx.fillStyle = '#2b2340'; cx.fillRect(x0, y0, iw, ih);
+  const r = camCover(x0, y0, iw, ih), mir = facing === 'user';
+  if (!DEMO && video.readyState >= 2){
+    if (mir){ cx.save(); cx.translate(x0*2+iw, 0); cx.scale(-1,1); cx.drawImage(video, x0*2+iw-r.x-r.w, r.y, r.w, r.h); cx.restore(); }
+    else cx.drawImage(video, r.x, r.y, r.w, r.h);
+  }
+  // 몸 위치에 맞춘 벽 모양 테두리
+  let o = [x0+iw/2, y0+ih*.62], u = ih/3;
+  const N = LMn;
+  if (N && [11,12,23,24].every(i => N[i][2] > .4)){
+    const P = i => [r.x + N[i][0]*r.w, r.y + N[i][1]*r.h];
+    const hc = [(P(23)[0]+P(24)[0])/2, (P(23)[1]+P(24)[1])/2], sc = [(P(11)[0]+P(12)[0])/2, (P(11)[1]+P(12)[1])/2];
+    o = hc; u = Math.hypot(hc[0]-sc[0], hc[1]-sc[1]) / BONE.torso;
+  }
+  if (G.wall && !G.res) ring(G.wall.a, o, u, G.pct >= G.thr ? '#1fbf5f' : '#ffc21a');
+  cx.restore();
+  rr(cx, x0, y0, iw, ih, 14*d); cx.lineWidth = 4*d; cx.strokeStyle = INK; cx.stroke();
+  if (G.wall){ outlineText(cx, G.wall.n, x0+iw/2, y0+ih+24*d, 20*d, '#fff', 5*d); outlineText(cx, G.pct + '%', x0+iw/2, y0+30*d, 26*d, G.pct >= G.thr ? '#1fbf5f' : '#ffc21a', 6*d); }
+}
+let PP = [], KPD = null;
+function drawPhoneStage(p, now){
+  const W = cv.width, H = cv.height, d = W/innerWidth, th = THEMES[G.theme||0];
+  const horizon = H*.34, floorY = H*.9, u = Math.min(W*.8/2.4, (floorY-horizon)*.92/2.8), Lw = u*2.4, vx = W*.42 > u*1.5 ? W/2 : W/2;
+  drawScene(cx, W, H, horizon, th, now, d);
+  let g = cx.createLinearGradient(0,horizon,0,H); g.addColorStop(0, th.ground[1]); g.addColorStop(1, th.ground[0]); cx.fillStyle = g; cx.fillRect(0,horizon,W,H-horizon);
+  const half = Lw/2 + u*.25, Zf = 12, py = z => horizon + (floorY-horizon)/z, pw = z => half/z;
+  cx.fillStyle = th.track; cx.beginPath(); cx.moveTo(vx-pw(.8), H); cx.lineTo(vx+pw(.8), H); cx.lineTo(vx+pw(Zf), py(Zf)); cx.lineTo(vx-pw(Zf), py(Zf)); cx.closePath(); cx.fill();
+  cx.strokeStyle = th.lane; cx.lineWidth = 5*d; [-1,1].forEach(sg => { cx.beginPath(); cx.moveTo(vx+sg*(half-u*.12)/.8, H); cx.lineTo(vx+sg*(half-u*.12)/Zf, py(Zf)); cx.stroke(); });
+  const el = now - G.t0, run = el > 0 ? (el/1000*1.2) % 1 : 0; cx.strokeStyle = 'rgba(255,255,255,.4)';
+  for (let k=0;k<14;k++){ const z = 1.15 + (k + 1 - run)*.8; if (z > Zf) break; cx.lineWidth = Math.max(1, 5*d/z); cx.beginPath(); cx.moveTo(vx-pw(z), py(z)); cx.lineTo(vx+pw(z), py(z)); cx.stroke(); }
+  for (let X = vx-pw(1), k=0; X < vx+pw(1); X += u*.12, k++) for (let r2=0;r2<2;r2++){ cx.fillStyle = (k+r2)%2 ? '#fff' : INK; cx.fillRect(X, floorY+u*.02+r2*u*.06, u*.12, u*.06); }
+  // 다가오는 벽
+  const fxT = (now - G.fxT)/450;
+  if (p >= 0 && G.wall && !(G.res === 'pass' && fxT > 1) && !(G.res === 'fail' && fxT > .15)){
+    const z = 1 + (Zf-1)*Math.pow(1-Math.min(p,1), 1.15), s = 1/z, img = tvWall(G.wall, 1, u, Lw, th.wall);
+    let ww = img.width*s, wh = img.height*s, X = vx-ww/2, Y = py(z)-wh;
+    if (G.res === 'pass'){ cx.globalAlpha = Math.max(0, 1-fxT); const k = 1 + fxT*.25; X -= ww*(k-1)/2; Y -= wh*(k-1); ww *= k; wh *= k; }
+    else cx.globalAlpha = p > .9 ? .8 : 1;
+    cx.drawImage(img, X, Y, ww, wh); cx.globalAlpha = 1;
+    if (!G.res){ const left = Math.ceil((1-p)*G.gap); outlineText(cx, left, vx, Y-u*.12, u*.8*Math.max(.6, s*1.3), left <= 1 ? '#ff4b4b' : '#fff'); }
+  }
+  // 내 캐릭터
+  const kp = packKp(LM) || kpOf(figure(STAND_A));
+  KPD = KPD ? KPD.map((q,j)=>[q[0]+(kp[j][0]-q[0])*.45, q[1]+(kp[j][1]-q[1])*.45]) : kp.map(q=>q.slice());
+  const ox = vx, oy = floorY - u*1.02, col = G.mode === 'team' ? tcol(G.team) : '#2f80ff';
+  cx.fillStyle = 'rgba(0,0,0,.15)'; cx.beginPath(); cx.ellipse(ox, floorY, u*.7, u*.12, 0, 0, 7); cx.fill();
+  cx.save();
+  const hit = G.res === 'fail' ? (now - G.fxT)/800 : 2, happy = G.res === 'pass' && now - G.fxT < 1500;
+  if (hit < 1){ cx.translate(ox, floorY); cx.rotate(Math.sin(hit*Math.PI)*.35); cx.translate(-ox, -floorY); }
+  if (happy) cx.translate(0, -Math.abs(Math.sin((now-G.fxT)/160))*u*.15);
+  drawChar(cx, KPD, ox, oy, u, col, hit < 1 ? 'dizzy' : happy ? 'happy' : '', G.mode === 'team' ? String(G.team) : '');
+  cx.restore();
+  // 벽돌 조각
+  const st = WALLS[th.wall];
+  if (G.res === 'fail' && !G.bricked){ G.bricked = true; for (let j=0;j<18;j++) PP.push({x:ox+(Math.random()-.5)*Lw, y:floorY-Math.random()*u*2.6, vx:(Math.random()-.5)*u*.14, vy:-Math.random()*u*.12, r:Math.random()*6, vr:(Math.random()-.5)*.3, w:u*.5, h:u*.24, life:1, c:j}); }
+  if (G.res !== 'fail') G.bricked = false;
+  PP = PP.filter(b => (b.life -= .015) > 0);
+  PP.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += u*.007; b.r += b.vr; cx.save(); cx.globalAlpha = Math.min(1,b.life*1.5); cx.translate(b.x,b.y); cx.rotate(b.r); rr(cx,-b.w/2,-b.h/2,b.w,b.h,b.h*.2); cx.fillStyle = st.c[b.c % st.c.length]; cx.fill(); cx.lineWidth = 2*d; cx.strokeStyle = INK; cx.stroke(); cx.restore(); });
 }
 function hud(){
   $('#hBar').style.width = G.pct + '%'; $('#hBar').style.background = G.pct >= G.thr ? 'var(--ok)' : 'var(--y)';
@@ -661,11 +728,16 @@ function hud(){
 
 function loop(now){
   raf = requestAnimationFrame(loop);
-  detect(now); drawCam();
-  if (G.phase === 'cal'){ if (calibrate(now)) afterCal(); drawSkeleton(fullBody(LM) ? '#2ecc71' : '#ffffffaa'); return; }
+  detect(now);
   if (G.phase === 'play'){
-    const p = judge(now); if (G.phase !== 'play') return;
-    drawWall(p, now); drawSkeleton(G.pct >= G.thr ? '#2ecc71' : '#f5c518'); hud(); return;
+    const p = judge(now);
+    if (G.phase === 'play'){ drawPhoneStage(p, now); drawInset(); hud(); return; }
+  }
+  drawCam();
+  if (G.phase === 'cal'){
+    const ok = fullBody(LM), prog = calOk ? Math.min(1, (now-calOk)/2000) : 0;
+    drawGuide(now, ok, prog); drawSkeleton(ok ? '#1fbf5f' : '#ffffffaa');
+    if (calibrate(now)) afterCal(); return;
   }
   drawSkeleton('#ffffff88');
 }
