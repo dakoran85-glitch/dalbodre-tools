@@ -44,7 +44,7 @@ p.lead{line-height:1.65;font-size:15.5px;margin:0}
 .field{display:block;margin:14px 0}
 .field span{display:block;font-size:14px;margin-bottom:6px;font-weight:700}
 .field input,.field select{width:100%;padding:12px 14px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:20px}
-#roomIn{font-size:40px;letter-spacing:12px;text-align:center;font-family:"Jua",sans-serif}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.emos button{font-size:28px;padding:6px 0;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);cursor:pointer}.emos button.on{background:var(--y);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .teams button{padding:12px 0;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:22px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .teams button.on{color:#fff;-webkit-text-stroke:0}
@@ -72,7 +72,7 @@ a{color:var(--blue)}
 .tvgrid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:24px;max-width:1300px;margin:0 auto}
 @media (max-width:820px){.tvgrid{grid-template-columns:1fr}}
 .code{font-size:96px;letter-spacing:10px;color:var(--y);line-height:1;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
-.qr{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px;width:200px;margin:12px 0}
+.qr{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px;width:100%;max-width:300px;margin:12px auto}
 .qr img{width:100%;height:auto;display:block}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .set label{font-size:14px;font-weight:700}
@@ -132,7 +132,7 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
   <p class="lead card">사람 모양 구멍이 뚫린 벽이 다가와요. 모둠 친구들이 한 명씩 돌아가며 기기 앞에 서서 벽 구멍과 같은 자세를 만들면 통과! 아니면 쾅! 동작 인식은 각 기기 안에서만 돌아가서 무료이고, 카메라 영상은 기기 밖으로 나가지 않아요.</p>
   <div class="modes">
     <button class="mode" data-go="tv"><b>📺 교실 TV</b><span>선생님 노트북·TV에서 열기. 방 번호와 순위판을 보여줘요.</span></button>
-    <button class="mode" data-go="join"><b>📱 모둠 기기</b><span>아이 폰·태블릿(안드로이드/아이폰/아이패드)에서 방 번호 입력 후 참가.</span></button>
+    <button class="mode" data-go="join"><b>📱 모둠 기기</b><span>교실 TV의 QR을 아이 폰·태블릿 카메라로 찍으면 바로 참가 화면이 열려요.</span></button>
     <button class="mode" data-go="solo"><b>🧱 TV 없이 연습</b><span>기기 한 대로 벽 15개 도전.</span></button>
     <div class="mode"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 몇 모둠으로 볼까요?</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a></div></div>
   </div>
@@ -142,9 +142,11 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 <!-- JOIN -->
 <section class="screen" id="join" hidden><div class="bunting"></div><div class="wrap card">
   <h2>📱 모둠 기기로 참가</h2>
-  <label class="field"><span>TV에 보이는 방 번호 4자리</span><input id="roomIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"></label>
+  <input id="roomIn" type="hidden">
+  <p class="note card" id="noRoom" style="padding:12px 16px;color:#c0392b" hidden>📷 교실 TV 화면의 QR을 폰 카메라로 찍어서 들어와 주세요.</p>
   <div class="field"><span>우리 모둠</span><div class="teams" id="teamPick"></div></div>
-  <label class="field"><span>모둠 이름 (선택)</span><input id="nameIn" maxlength="10" placeholder="예: 번개팀"></label>
+  <div class="field"><span>우리 모둠 캐릭터</span><div class="emos" id="emoPick"></div></div>
+  <label class="field"><span>모둠 이름 (선택)</span><input id="nameIn" maxlength="8" placeholder="예: 번개팀"></label>
   <label class="row note" style="margin:8px 0 16px"><input type="checkbox" id="liteIn" style="width:22px;height:22px"> 가벼운 모드 (오래된 폰·태블릿이 버벅일 때)</label>
   <div class="row"><button class="btn" id="joinGo">들어가기 · 카메라 켜기</button><button class="btn ghost" data-go="home">처음으로</button></div>
 </div></section>
@@ -168,13 +170,13 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 
 <!-- TV 게임 화면 -->
 <section class="screen" id="tvGame" hidden>
-  <div class="tgTop"><b class="logo">지덕체 <i>운동회</i> <small>- 동작 따라하기 -</small></b><span class="chip" id="tgInfo"></span><span style="flex:1"></span><span class="chip" id="tgNet" style="font-size:13px"></span><button class="sm" id="tgFs">전체화면</button><span class="bgmCtl"><button class="sm bgmBtn">🎵 음악 켬</button><input type="range" class="bgmVol" min="0" max="100" step="5" title="음량"></span><button class="sm" id="tgSnd">효과음 켬</button></div>
+  <div class="tgTop"><b class="logo">지덕체 <i>운동회</i> <small>- 동작 따라하기 -</small></b><span class="chip" id="tgInfo"></span><span style="flex:1"></span><button class="sm" id="tgFs">전체화면</button><span class="bgmCtl"><button class="sm bgmBtn">🎵 음악 켬</button><input type="range" class="bgmVol" min="0" max="100" step="5" title="음량"></span><button class="sm" id="tgSnd">효과음 켬</button></div>
   <div class="tgMain">
     <div class="tgStage"><canvas id="tgCv"></canvas>
       <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd" style="background:var(--y)">지금 끝내기</button></div>
       <div class="tgOv" id="tgOv" hidden></div>
     </div>
-    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div><div id="bgmBox" hidden><div id="bgm"></div></div><div class="tgJoin"><div id="tgQr"></div><div><span class="note">방 번호</span><b id="tgCode">----</b><small>연결이 끊긴 모둠은 QR을 찍고 같은 모둠 번호로 다시 들어오면 점수 그대로 이어서 해요</small></div></div></aside>
+    <aside class="tgRank"><h3>🏅 지덕체 순위</h3><div id="tgList"></div><div id="bgmBox" hidden><div id="bgm"></div></div><div class="tgJoin"><div id="tgQr"></div><div><b style="font-size:22px;letter-spacing:0;color:var(--ink)">📷 QR로 참가</b><small>연결이 끊긴 모둠은 QR을 찍고 같은 모둠 번호로 다시 들어오면 점수 그대로 이어서 해요</small></div></div></aside>
   </div>
   <p class="note" style="margin:6px 4px 0;color:#2f5d3a">카메라 영상은 각 기기 안에서만 쓰여요. TV에는 모둠 번호, 깬 벽 수, 자세(관절 위치)만 와요.</p>
 </section>
@@ -183,10 +185,9 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 <section class="screen" id="tv" hidden><div class="bunting" style="margin:0 -28px 10px"></div>
   <div class="tvgrid">
     <div class="card">
-      <div class="note">방 번호</div>
-      <div class="code" id="tvCode">----</div>
+      <h2 style="margin:0">📷 QR을 찍고 참가해요</h2>
       <div class="qr" id="tvQr"></div>
-      <div class="note" id="tvNet">연결 서버 접속 중…</div>
+      
       <div id="tvSetBox" style="margin-top:16px">
         <div class="set">
           <div><label>게임 시간</label><select id="sDur"><option value="60">1분</option><option value="120">2분</option><option value="180" selected>3분</option><option value="300">5분</option></select></div>
@@ -708,16 +709,18 @@ function net(room, onMsg, onStatus){
 /* ============ 모둠 기기 ============ */
 let pickTeam = 0;
 (()=>{ const box=$('#teamPick'); for(let i=1;i<=MAXT;i++){ const b=document.createElement('button'); b.textContent=i+'모둠'; b.style.color=tcol(i); b.onclick=()=>{pickTeam=i; box.querySelectorAll('button').forEach(k=>{ const on=k===b; k.classList.toggle('on',on); k.style.background=on?tcol(+k.textContent[0]):'#fff'; k.style.color=on?'#fff':tcol(+k.textContent[0]); });}; box.appendChild(b);} })();
-$('#roomIn').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g,'').slice(0,4));
+let pickEmo = localStorage.getItem('cbm_emo') || '⭐';
+(()=>{ const box=$('#emoPick'); ["⭐", "🐯", "🐰", "🐧", "🦖", "🚀", "⚡", "🐳", "🦁", "🐼", "🐸", "🦄", "🐶", "🐱", "🍀", "🔥", "🌈", "🍓"].forEach(e=>{ const b=document.createElement('button'); b.textContent=e; b.classList.toggle('on', e===pickEmo); b.onclick=()=>{ pickEmo=e; box.querySelectorAll('button').forEach(k=>k.classList.toggle('on',k===b)); }; box.appendChild(b); }); })();
 $('#liteIn').checked = localStorage.getItem('cbm_lite') === '1';
 $('#nameIn').value = localStorage.getItem('cbm_name') || '';
 $('#joinGo').onclick = () => {
   const room = $('#roomIn').value;
-  if (room.length !== 4) return alertBox('방 번호 4자리를 입력해 주세요');
+  if (room.length !== 4) return alertBox('TV의 QR을 찍어서 들어와 주세요');
   if (!pickTeam) return alertBox('우리 모둠 번호를 골라 주세요');
   lite = $('#liteIn').checked; localStorage.setItem('cbm_lite', lite?'1':'0');
   localStorage.setItem('cbm_name', $('#nameIn').value.trim());
-  team(room, pickTeam, $('#nameIn').value.trim() || pickTeam+'모둠');
+  localStorage.setItem('cbm_emo', pickEmo);
+  team(room, pickTeam, pickEmo + ' ' + ($('#nameIn').value.trim() || pickTeam+'모둠'));
 };
 function alertBox(t){ const b=$('#joinGo'); const o=b.textContent; b.textContent=t; b.disabled=true; setTimeout(()=>{b.textContent=o;b.disabled=false;},1600); }
 
@@ -785,15 +788,15 @@ document.querySelectorAll('.bgmVol').forEach(r => r.oninput = () => {
   try { if (yt){ yt.setVolume(bgmVol); bgmVol ? yt.unMute() : yt.mute(); } } catch(e){}
 });
 bgmSync();
+// 자동 재생이 막혔을 때(데모 등): 화면을 처음 누르면 음악 시작
+document.addEventListener('pointerdown', e => { if (bgmOn && !$('#tvGame').hidden && !e.target.closest('.bgmCtl')){ try { if (!yt || yt.getPlayerState?.() !== 1) bgmPlay(); } catch(_){} } });
 
 /* ============ 교실 TV ============ */
 function tv(){
   show('tv');
   const room = String(1000 + Math.floor(Math.random()*9000));
-  $('#tvCode').textContent = room;
   const url = location.origin + location.pathname + '?room=' + room;
   try { const q = qrcode(0,'M'); q.addData(url); q.make(); $('#tvQr').innerHTML = $('#tgQr').innerHTML = q.createImgTag(6,0); } catch(e){ $('#tvQr').hidden = true; $('#tgQr').hidden = true; }
-  $('#tgCode').textContent = room;
   let lastTheme = Math.floor(Math.random()*THEMES.length);
   const teams = new Map(); let phase = 'lobby', cfg = null, t0 = 0, seq = [], total = 0, curI = -1, lanes = [], fx = [], parts = [], conns = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -810,7 +813,7 @@ function tv(){
     teams.set(m.team, t);
     if (phase === 'play' && !lanes.includes(t)) lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
     if (phase === 'lobby') renderLobby();
-  }, c => { conns = c; $('#tvNet').textContent = c ? `연결 서버 ${c}곳 연결됨 · 아이 기기에서 QR을 찍거나 방 번호를 입력하세요` : '연결 서버 접속 중…'; });
+  }, c => { conns = c; });
   const ranked = () => [...teams.values()].sort((a,b) => b.walls-a.walls || (a.last||1e12)-(b.last||1e12) || a.team-b.team);
   const online = t => Date.now() - (t.seen||0) < 6000;
   function renderLobby(){
@@ -818,7 +821,7 @@ function tv(){
     $('#tvBoard').innerHTML = list.map(t => `<div class="lane ${online(t)?'':'off'}"><div class="rk" style="background:${tcol(t.team)}">${t.team}</div><div><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}<small>${!online(t)?'연결 끊김':t.ready?'준비 완료':'카메라 맞추는 중'}</small></div></div><div class="sc">${t.ready?'✅':'📷'}</div></div>`).join('') || '<p class="note">아직 들어온 모둠이 없어요.</p>';
   }
   function renderRank(){
-    $('#tgList').innerHTML = ranked().map((t,i) => `<div class="rkRow ${online(t)?'':'off'}" style="border-left:10px solid ${tcol(t.team)}"><b class="n">${i+1}</b><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}<small>${online(t)?`지금 ${t.pct||0}%`:'연결 끊김'}</small><div class="bar"><i style="width:${t.pct||0}%;background:${tcol(t.team)}"></i></div></div><b class="w">${t.walls}<small>개</small></b></div>`).join('');
+    $('#tgList').innerHTML = ranked().map((t,i) => `<div class="rkRow ${online(t)?'':'off'}" style="border-left:10px solid ${tcol(t.team)}"><b class="n">${i+1}</b><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}${online(t)?'':'<small>연결 끊김</small>'}</div><b class="w">${t.walls}<small>개</small></b></div>`).join('');
   }
   function start(){
     lastTheme = (lastTheme + 1 + Math.floor(Math.random()*(THEMES.length-1))) % THEMES.length;
@@ -851,12 +854,11 @@ function tv(){
     N.pub('tv', {t:'state', phase, cfg, el, sc});
     if (phase === 'play' && el >= cfg.dur*1000 + 1200) end();
     if (phase === 'lobby') renderLobby(); else renderRank();
-    $('#tgNet').textContent = conns ? '🟢 연결됨' : '🔴 연결 끊김';
   }, 1000);
-  const BOTN = ['번개','토끼','호랑이','펭귄','공룡','로켓'];
+  const BOTN = ['⚡ 번개','🐰 토끼','🐯 호랑이','🐧 펭귄','🦖 공룡','🚀 로켓'];
   function addBot(){
     let k = MAXT; while (teams.has(k)) k--; if (k < 1) return;
-    teams.set(k, {team:k, name:'🤖 '+BOTN[k-1]+'팀', walls:0, last:0, pct:0, passIdx:-1, seen:Date.now(), ready:true, demo:true, skill:.45+Math.random()*.45});
+    teams.set(k, {team:k, name:BOTN[k-1]+'팀', walls:0, last:0, pct:0, passIdx:-1, seen:Date.now(), ready:true, demo:true, skill:.45+Math.random()*.45});
     if (phase === 'play') lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
     renderLobby();
   }
@@ -974,7 +976,7 @@ function tv(){
 function go(id){
   if (id === 'tv') return tv();
   if (id === 'solo') return solo();
-  if (id === 'join'){ show('join'); if (Q.get('room')) $('#roomIn').value = Q.get('room'); return; }
+  if (id === 'join'){ show('join'); const rm = (Q.get('room')||'').replace(/\D/g,'').slice(0,4); $('#roomIn').value = rm; $('#noRoom').hidden = rm.length === 4; return; }
   show(id);
 }
 if (Q.get('room')) go('join');
