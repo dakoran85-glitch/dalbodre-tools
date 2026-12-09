@@ -141,7 +141,7 @@ button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;p
   </div>
   <div class="banner" id="banner"></div>
   <div class="sub" id="sub"></div>
-  <div class="corner"><button id="flipBtn">🔄 카메라</button><button id="exitBtn">✕</button></div>
+  <div class="corner"><button id="flipBtn">🔄 카메라</button><button id="exitBtn" style="background:var(--y);color:#111;font-weight:900">끝내기</button></div>
   <div class="overlay" id="ov" hidden><div class="box" id="ovBox"></div></div>
 </section>
 
@@ -150,7 +150,7 @@ button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;p
   <div class="tgTop"><b class="logo">추울발 <i>드림팀!</i></b><span class="note" id="tgInfo"></span><span style="flex:1"></span><span class="note" id="tgNet"></span><button class="sm" id="tgFs">전체화면</button><button class="sm" id="tgSnd">소리 켬</button></div>
   <div class="tgMain">
     <div class="tgStage"><canvas id="tgCv"></canvas>
-      <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd">지금 끝내기</button></div>
+      <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd" style="background:var(--y);color:#111;border-color:var(--y)">지금 끝내기</button></div>
       <div class="tgOv" id="tgOv" hidden></div>
     </div>
     <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div></aside>
@@ -428,8 +428,7 @@ async function enterGame(){
   overlay(''); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); return true;
 }
 $('#flipBtn').onclick = async () => { facing = facing==='user' ? 'environment' : 'user'; try{ await startCam(); }catch(e){ facing='user'; await startCam().catch(()=>{}); } };
-$('#exitBtn').onclick = () => { if (confirmExit()) location.href = location.pathname; };
-function confirmExit(){ return G.phase !== 'play' || window.confirm('게임을 나갈까요?'); }
+$('#exitBtn').onclick = () => { if (G.phase === 'play') endRound(); else location.href = location.pathname; };
 
 function calibrate(now){ // 전신이 보이면 2초 버티기
   const ok = fullBody(LM);
@@ -440,6 +439,7 @@ function calibrate(now){ // 전신이 보이면 2초 버티기
   return false;
 }
 
+const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function startRound(cfg, elapsedMs = 0){
   Object.assign(G, { gap:cfg.gap, dur:cfg.dur, thr:cfg.thr, seq:seqFor(cfg.seed, cfg.diff, Math.ceil(cfg.dur/cfg.gap)+2),
     t0:performance.now()-elapsedMs, idx:-1, wall:null, res:null, passed:0, lastPass:0, hold:0, phase:'play', seed:cfg.seed });
@@ -583,7 +583,8 @@ async function team(room, no, name){
   const waitRoom = () => { G.phase='wait'; overlay(''); sub(''); banner('준비 완료!','var(--ok)',1200);
     sub(`${name} 준비 완료! 선생님이 시작하면 벽이 와요 (방 ${room})`); hello(); };
   onWall = ok => { N.pub('team', {t:'wall', team:no, name, ok, idx:G.idx, walls:G.passed, last:G.lastPass}); };
-  onEnd = () => { N.pub('team', {t:'end', team:no, name, walls:G.passed, last:G.lastPass}); banner('끝!','var(--y)',0); sub(`깬 벽 ${G.passed}개! TV에서 순위를 확인해요`); };
+  onEnd = () => { N.pub('team', {t:'end', team:no, name, walls:G.passed, last:G.lastPass}); sub(''); $('#banner').style.opacity = 0;
+    overlay(`<h2>${esc2(name)} 끝!</h2><p style="font-size:52px;font-weight:900;margin:10px 0">🧱 ${G.passed}개</p><p class="note">TV에서 전체 순위를 확인해요. 선생님이 한 판 더를 누르면 바로 다시 시작돼요.</p><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button>`); };
   let tick = 0;
   setInterval(() => {
     tick++;
@@ -679,7 +680,7 @@ function tv(){
     tone(784,.15); setTimeout(()=>tone(1046,.3),160);
   }
   $('#tvStart').onclick = start;
-  $('#tgEnd').onclick = () => { if (window.confirm('지금 게임을 끝낼까요?')) end(); };
+  $('#tgEnd').onclick = end;
   $('#tgFs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); };
   $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '소리 켬' : '소리 끔'; };
   setInterval(() => {
