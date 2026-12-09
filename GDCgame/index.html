@@ -117,6 +117,8 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 .tgJoin{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:4px solid var(--ink);background:#fff}
 #tgQr{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:4px;width:min(120px,9vw);min-width:84px;flex:none}#tgQr img{width:100%;height:auto;display:block}
 .tgJoin b{display:block;font-size:clamp(30px,3vw,46px);letter-spacing:4px;color:var(--red);line-height:1.1}.tgJoin small{display:block;color:var(--mut);font-size:12px;line-height:1.4;margin-top:4px}
+.bgmCtl{display:inline-flex;align-items:center;gap:6px}.bgmVol{width:110px;accent-color:#ff4b4b}
+#bgmBox{width:160px;height:90px;margin:0 auto 10px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#000;flex:none}#bgmBox iframe{width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -166,13 +168,13 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 
 <!-- TV 게임 화면 -->
 <section class="screen" id="tvGame" hidden>
-  <div class="tgTop"><b class="logo">지덕체 <i>운동회</i> <small>- 동작 따라하기 -</small></b><span class="chip" id="tgInfo"></span><span style="flex:1"></span><span class="chip" id="tgNet" style="font-size:13px"></span><button class="sm" id="tgFs">전체화면</button><button class="sm" id="tgSnd">소리 켬</button></div>
+  <div class="tgTop"><b class="logo">지덕체 <i>운동회</i> <small>- 동작 따라하기 -</small></b><span class="chip" id="tgInfo"></span><span style="flex:1"></span><span class="chip" id="tgNet" style="font-size:13px"></span><button class="sm" id="tgFs">전체화면</button><span class="bgmCtl"><button class="sm bgmBtn">🎵 음악 켬</button><input type="range" class="bgmVol" min="0" max="100" step="5" title="음량"></span><button class="sm" id="tgSnd">효과음 켬</button></div>
   <div class="tgMain">
     <div class="tgStage"><canvas id="tgCv"></canvas>
       <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd" style="background:var(--y)">지금 끝내기</button></div>
       <div class="tgOv" id="tgOv" hidden></div>
     </div>
-    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div><div class="tgJoin"><div id="tgQr"></div><div><span class="note">방 번호</span><b id="tgCode">----</b><small>연결이 끊긴 모둠은 QR을 찍고 같은 모둠 번호로 다시 들어오면 점수 그대로 이어서 해요</small></div></div></aside>
+    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div><div id="bgmBox" hidden><div id="bgm"></div></div><div class="tgJoin"><div id="tgQr"></div><div><span class="note">방 번호</span><b id="tgCode">----</b><small>연결이 끊긴 모둠은 QR을 찍고 같은 모둠 번호로 다시 들어오면 점수 그대로 이어서 해요</small></div></div></aside>
   </div>
   <p class="note" style="margin:6px 4px 0;color:#2f5d3a">카메라 영상은 각 기기 안에서만 쓰여요. TV에는 모둠 번호, 깬 벽 수, 자세(관절 위치)만 와요.</p>
 </section>
@@ -197,7 +199,8 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
         <div class="row" style="margin-top:14px"><button class="btn" id="tvStart">시작!</button><button class="btn ghost" data-go="home">처음으로</button></div>
       </div>
       <div class="row" id="tvAgainBox" hidden style="margin-top:16px"><button class="btn" id="tvAgain">한 판 더</button><button class="btn ghost" id="tvStop">그만하기</button></div>
-      <p class="note" style="margin-top:14px">모둠마다 기기 한 대. 한 명씩 돌아가며 벽을 통과해요. 모든 모둠에 같은 벽이 같은 순간에 와요. 깬 벽 수가 같으면 마지막 벽을 먼저 깬 모둠이 이겨요.</p>
+      <div class="row" style="margin-top:14px"><b class="fun" style="font-size:18px">배경음악</b><span class="bgmCtl"><button class="sm bgmBtn">🎵 음악 켬</button><input type="range" class="bgmVol" min="0" max="100" step="5" title="음량"></span></div>
+      <p class="note" style="margin-top:10px">모둠마다 기기 한 대. 한 명씩 돌아가며 벽을 통과해요. 모든 모둠에 같은 벽이 같은 순간에 와요. 깬 벽 수가 같으면 마지막 벽을 먼저 깬 모둠이 이겨요.</p>
       <div class="feed" id="tvFeed"></div>
     </div>
     <div>
@@ -748,6 +751,41 @@ async function team(room, no, name){
   }, 150);
 }
 
+/* ============ 배경음악 (유튜브 플레이어) ============ */
+const BGM_ID = 'Oj6J5IvQ5nE';
+let yt = null, ytReady = null, bgmOn = localStorage.getItem('cbm_bgm') !== '0', bgmVol = +(localStorage.getItem('cbm_vol') ?? 40);
+function loadYT(){
+  if (ytReady) return ytReady;
+  ytReady = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res;
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = rej; document.head.appendChild(sc);
+  }).then(() => new Promise(res => {
+    yt = new YT.Player('bgm', { width:200, height:112, videoId:BGM_ID,
+      playerVars:{ autoplay:1, loop:1, playlist:BGM_ID, controls:0, playsinline:1, rel:0, modestbranding:1 },
+      events:{ onReady: e => { e.target.setVolume(bgmVol); res(); },
+               onError: () => { document.querySelectorAll('.bgmBtn').forEach(b => b.textContent = '⚠️ 음악 재생 불가'); } } });
+  }));
+  return ytReady;
+}
+async function bgmPlay(){
+  if (!bgmOn) return;
+  $('#bgmBox').hidden = false;
+  try { await loadYT(); yt.setVolume(bgmVol); bgmVol ? yt.unMute() : yt.mute(); yt.playVideo(); } catch(e){}
+}
+function bgmSync(){
+  document.querySelectorAll('.bgmBtn').forEach(b => b.textContent = bgmOn ? '🎵 음악 켬' : '🔇 음악 끔');
+  document.querySelectorAll('.bgmVol').forEach(r => r.value = bgmVol);
+}
+document.querySelectorAll('.bgmBtn').forEach(b => b.onclick = () => {
+  bgmOn = !bgmOn; localStorage.setItem('cbm_bgm', bgmOn ? '1' : '0'); bgmSync();
+  if (bgmOn) bgmPlay(); else { try { yt?.pauseVideo(); } catch(e){} $('#bgmBox').hidden = true; }
+});
+document.querySelectorAll('.bgmVol').forEach(r => r.oninput = () => {
+  bgmVol = +r.value; localStorage.setItem('cbm_vol', bgmVol); bgmSync();
+  try { if (yt){ yt.setVolume(bgmVol); bgmVol ? yt.unMute() : yt.mute(); } } catch(e){}
+});
+bgmSync();
+
 /* ============ 교실 TV ============ */
 function tv(){
   show('tv');
@@ -790,7 +828,7 @@ function tv(){
     lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
     phase = 'play'; t0 = Date.now() + cfg.lead; curI = -1; fx = []; parts = []; lastCd = 0;
     N.pub('tv', {t:'start', cfg});
-    show('tvGame'); $('#tgOv').hidden = true; tone(523,.15);
+    show('tvGame'); $('#tgOv').hidden = true; tone(523,.15); bgmPlay();
     cancelAnimationFrame(rafTv); rafTv = requestAnimationFrame(stage);
   }
   function end(){
@@ -806,7 +844,7 @@ function tv(){
   $('#tvStart').onclick = start;
   $('#tgEnd').onclick = end;
   $('#tgFs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); };
-  $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '소리 켬' : '소리 끔'; };
+  $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '효과음 켬' : '효과음 끔'; };
   setInterval(() => {
     const el = phase==='play' ? Date.now()-t0 : 0;
     const sc = {}; teams.forEach(t => { if (!t.demo) sc[t.team] = [t.walls, t.last]; });
