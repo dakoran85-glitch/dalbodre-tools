@@ -99,6 +99,10 @@ button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;p
 .fin{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:10px;font-size:26px;padding:10px 12px;border-left:6px solid;background:#26262a;border-radius:10px;margin:8px 0}
 .fin em{font-style:normal;font-weight:900}
 @media (max-width:820px){.tgMain{grid-template-columns:1fr;grid-template-rows:1fr auto}.tgRank{max-height:30vh}}
+#tgList{flex:1}
+.tgJoin{display:flex;gap:12px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+#tgQr{background:#fff;border-radius:8px;padding:6px;width:min(120px,9vw);min-width:84px;flex:none}#tgQr img{width:100%;display:block}
+.tgJoin b{display:block;font-size:clamp(28px,3vw,44px);font-weight:900;letter-spacing:4px;color:var(--y);line-height:1.1}.tgJoin small{display:block;color:var(--mut);font-size:12px;line-height:1.4;margin-top:4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -153,7 +157,7 @@ button.sm{background:#222;color:#fff;border:1px solid #444;border-radius:999px;p
       <div class="tgTime"><span>남은 시간</span><b id="tgTime">3:00</b><button class="sm" id="tgEnd" style="background:var(--y);color:#111;border-color:var(--y)">지금 끝내기</button></div>
       <div class="tgOv" id="tgOv" hidden></div>
     </div>
-    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div></aside>
+    <aside class="tgRank"><h3>실시간 순위</h3><div id="tgList"></div><div class="tgJoin"><div id="tgQr"></div><div><span class="note">방 번호</span><b id="tgCode">----</b><small>연결이 끊긴 모둠은 QR을 찍고 같은 모둠 번호로 다시 들어오면 점수 그대로 이어서 해요</small></div></div></aside>
   </div>
   <p class="note" style="margin:6px 4px 0">카메라 영상은 각 기기 안에서만 쓰여요. TV에는 모둠 번호, 깬 벽 수, 자세(관절 위치)만 와요.</p>
 </section>
@@ -573,6 +577,7 @@ async function team(room, no, name){
     if (topic !== 'tv') return;
     if ((m.t === 'start' || (m.t === 'state' && m.phase === 'play')) && ['wait','play','end'].includes(G.phase) && !(G.phase==='play' && lastSeed===m.cfg.seed) && !(G.phase==='end' && lastSeed===m.cfg.seed)){
       lastSeed = m.cfg.seed; startRound(m.cfg, m.t === 'start' ? -(m.cfg.lead||0) : m.el);
+      const mine = m.sc && m.sc[no]; if (m.t === 'state' && mine){ G.passed = mine[0]||0; G.lastPass = mine[1]||0; $('#hWalls').textContent = G.passed; }
     }
     if (m.t === 'stop' || (m.t === 'state' && m.phase === 'end' && G.phase === 'play')) endRound();
     if (m.t === 'state' && m.phase === 'lobby' && G.phase === 'end') waitRoom();
@@ -633,7 +638,8 @@ function tv(){
   const room = String(1000 + Math.floor(Math.random()*9000));
   $('#tvCode').textContent = room;
   const url = location.origin + location.pathname + '?room=' + room;
-  try { const q = qrcode(0,'M'); q.addData(url); q.make(); $('#tvQr').innerHTML = q.createImgTag(6,0); } catch(e){ $('#tvQr').hidden = true; }
+  try { const q = qrcode(0,'M'); q.addData(url); q.make(); $('#tvQr').innerHTML = $('#tgQr').innerHTML = q.createImgTag(6,0); } catch(e){ $('#tvQr').hidden = true; $('#tgQr').hidden = true; }
+  $('#tgCode').textContent = room;
   const teams = new Map(); let phase = 'lobby', cfg = null, t0 = 0, seq = [], total = 0, curI = -1, lanes = [], fx = [], parts = [], conns = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const N = net(room, (topic, m) => {
@@ -685,7 +691,8 @@ function tv(){
   $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '소리 켬' : '소리 끔'; };
   setInterval(() => {
     const el = phase==='play' ? Date.now()-t0 : 0;
-    N.pub('tv', {t:'state', phase, cfg, el});
+    const sc = {}; teams.forEach(t => { if (!t.demo) sc[t.team] = [t.walls, t.last]; });
+    N.pub('tv', {t:'state', phase, cfg, el, sc});
     if (phase === 'play' && el >= cfg.dur*1000 + 1200) end();
     if (phase === 'lobby') renderLobby(); else renderRank();
     $('#tgNet').textContent = conns ? '연결 서버 접속됨' : '연결 끊김'; $('#tgNet').style.color = conns ? 'var(--ok)' : 'var(--bad)';
