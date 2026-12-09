@@ -458,42 +458,51 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
 #mFull button{position:absolute;right:16px;top:16px;opacity:.6}
 </style>
 <section id="tab-mov" hidden>
+<style>
+.mmode{background:var(--sel);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.mmode .btn.on{background:var(--acc);color:var(--accink);font-weight:700}
+#tab-mov.simple .mx{display:none!important}
+</style>
 <main>
 <div class="two">
   <div class="panel">
     <div class="grp"><button class="btn pri" id="mOpen">사진·영상 추가</button><button class="btn" id="mClear">모두 빼기</button></div>
     <div class="cthumbs" id="mThumbs"></div>
     <span class="lbl" id="mHint">사진을 누르면 자막·날짜를 고칠 수 있고, 끌어서 순서를 바꿔요. 두 번 누르면 얼굴 가리기.</span>
-    <div id="mEdit" hidden>
+    <div id="mEdit" class="mx" hidden>
       <div class="f" style="margin:0"><label style="min-width:44px">자막</label><input class="inp" id="mCap" placeholder="예: 첫 체육 시간" style="flex:1"></div>
       <div class="f" style="margin:0"><label style="min-width:44px">날짜</label><input class="inp" type="date" id="mDate"><span class="lbl" id="mDateSrc"></span></div>
     </div>
 
+    <div class="mmode"><span class="lbl">만들기 방식</span><div class="grp"><button class="btn" data-mmode="simple">간단하게</button><button class="btn" data-mmode="full">자세하게</button></div>
+      <span class="lbl" id="mModeL"></span></div>
+
     <details open><summary>길이와 화면</summary>
       <div class="f"><label>영상 길이</label><select class="sel" id="mLen"><option value="per">사진당 시간으로</option><option value="180">약 3분</option><option value="300">약 5분</option><option value="480">약 8분</option><option value="music">음악 길이에 맞추기</option></select></div>
       <div class="f" id="mDurRow"><label>사진당 시간</label><input type="range" id="mDur" min="15" max="80" value="35"><span class="lbl" id="mDurL"></span></div>
-      <div class="f"><label></label><label><input type="checkbox" id="mCollage" checked> 사진이 많으면 2~4장씩 콜라주로 묶기</label></div>
+      <div class="f mx"><label></label><label><input type="checkbox" id="mCollage" checked> 사진이 많으면 2~4장씩 콜라주로 묶기</label></div>
       <div class="f"><label>화면</label><select class="sel" id="mAspect"><option value="169">가로 16:9 (TV·전자칠판)</option><option value="916">세로 9:16 (휴대폰·쇼츠)</option><option value="11">정사각 1:1</option></select></div>
       <div class="f"><label>화질</label><select class="sel" id="mRes"><option value="720">보통 (720p)</option><option value="1080">선명 (1080p)</option></select></div>
     </details>
 
-    <details open><summary>순서와 달별 장</summary>
+    <details open class="mx"><summary>순서와 달별 장</summary>
       <div class="f"><label></label><label><input type="checkbox" id="mSortDate" checked> 찍은 날짜순으로 정렬</label></div>
       <div class="f"><label></label><label><input type="checkbox" id="mChapters" checked> 달별로 장 나누기 (3월부터)</label></div>
       <div class="f"><label>행사 달력</label><span class="lbl">한 줄에 하나: 날짜 행사이름</span></div>
       <textarea class="inp" id="mEvents" rows="4" placeholder="3/2 입학식&#10;5/15 운동회&#10;10/14-10/15 수학여행&#10;12/20 학예회"></textarea>
       <p class="lbl" style="margin:0">그날 찍은 사진에 행사 이름이 자막으로 붙고, 같은 행사 사진이 여러 장이면 ‘오늘의 행사’ 장면이 앞에 나와요.</p>
+      <div class="f"><label></label><label><input type="checkbox" id="mAutoTxt" checked> 자동 자막 <span class="lbl">(자막을 안 단 사진에 행사·달에 어울리는 문장)</span></label></div>
     </details>
 
     <details><summary>꾸미기</summary>
       <div class="f"><label>사진 배치</label><select class="sel" id="mFit"><option value="auto">자동 (가로는 꽉, 세로는 폴라로이드)</option><option value="contain">사진 전체 보이기 (흐린 배경)</option><option value="cover">화면 꽉 채우기</option></select></div>
       <div class="f"><label>움직임</label><label><input type="checkbox" id="mKen" checked> 천천히 확대·이동</label></div>
       <div class="f"><label>넘김</label><select class="sel" id="mTrans"><option value="fade">부드럽게 겹치기</option><option value="cut">바로 넘기기</option></select></div>
-      <div class="f"><label>글꼴</label><select class="sel" id="mFont"><option value="gothic">또렷한 고딕</option><option value="pen">손글씨</option><option value="myeongjo">명조</option></select></div>
-      <div class="f"><label>바탕색</label><input type="color" id="mBg" value="#f6e3f1"></div>
+      <div class="f mx"><label>글꼴</label><select class="sel" id="mFont"><option value="gothic">또렷한 고딕</option><option value="pen">손글씨</option><option value="myeongjo">명조</option></select></div>
+      <div class="f mx"><label>바탕색</label><input type="color" id="mBg" value="#f6e3f1"></div>
     </details>
 
-    <details open><summary>글</summary>
+    <details class="mx" open><summary>글</summary>
       <div class="f"><label>시작 제목</label><input class="inp" id="mTitle" placeholder="예: 6학년 5반, 우리의 1년" style="flex:1"></div>
       <div class="f"><label>작은 글</label><input class="inp" id="mSub" placeholder="예: 2026. 3. ~ 2027. 2." style="flex:1"></div>
       <div class="f"><label>학생 글</label><span class="lbl">한 줄에 하나: 이름: 하고 싶은 말</span></div>
@@ -656,8 +665,9 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
     <li>변환한 사진에서는 촬영 위치(GPS) 같은 사진 정보가 지워져요.</li>
     <li><b>콜라주</b>: 활동 사진을 한 장에 모아 PNG·PDF로. 사진을 두 번 누르면 얼굴 가리기.</li></ul><div class="grp"><button class="btn pri gobtn" data-go="img">사진 변환·가리기 열기 →</button><button class="btn pri gobtn" data-go="col">콜라주 열기 →</button></div></div>
   <div class="panel go" data-go="mov" style="background:var(--peach)"><h3>추억 영상</h3><ul>
+    <li><b>간단하게</b>(사진 이어 붙이기·음악·페이드)와 <b>자세하게</b> 중에 골라 쓸 수 있어요.</li>
     <li>1년 사진·영상을 한꺼번에 넣으면 <b>찍은 날짜순</b>으로 정리되고 <b>달별 장</b>으로 나뉘어 MP4 영상이 돼요.</li>
-    <li>행사 달력을 적으면 그날 사진에 행사 자막이 붙어요. 가로 사진은 꽉 차게, 세로 사진은 폴라로이드로 보여 줘요.</li>
+    <li>행사 달력을 적으면 그날 사진에 행사 자막이 붙고, 자막을 안 단 사진에는 달·행사에 어울리는 <b>자동 자막</b>이 붙어요. 가로 사진은 꽉 차게, 세로 사진은 폴라로이드로 보여 줘요.</li>
     <li>학생 글 쪽지, 숫자로 본 우리 반, 담임 한마디 손글씨, <b>저작권 걱정 없는 기본 음악</b>까지. 전자칠판에서 전체 화면으로 바로 틀 수도 있어요.</li></ul><button class="btn pri gobtn" data-go="mov">추억 영상 열기 →</button></div>
   <div class="panel go" data-go="sig" style="background:var(--pink)"><h3>서명·도장</h3><ul>
     <li>이름을 넣으면 여러 모양이 나와요. 고른 것을 <b>보관함</b>에 넣으면 PDF 쪽 꾸미기에서 바로 붙일 수 있어요.</li>
@@ -680,7 +690,7 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
 </section>
 
 <footer class="foot">
-  <b>달보드레쌤 제작</b> · v1.4 (2026. 12. 9.)<br>
+  <b>달보드레쌤 제작</b> · v1.5 (2026. 12. 9.)<br>
   달보드레쌤이 작성한 부분은 비상업적 용도라면 누구나 자유롭게 수정하고 배포할 수 있습니다. 함께 들어 있는 공개 소스와 글꼴은 각자의 라이선스를 따릅니다.
   <details style="margin-top:8px;text-align:left"><summary style="cursor:pointer;text-align:center">사용한 공개 소스와 라이선스 보기</summary>
   <div style="font-size:12px;line-height:1.6;margin-top:10px">
@@ -1462,7 +1472,7 @@ function showTab(t){
   TABS.forEach(k=>$('#tab-'+k).hidden=k!==t);
   if(t==='sig')sigRender();
   if(t==='col')colRender();
-  if(t==='mov')movRender();
+  if(t==='mov'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>movRender(),{once:true});else movRender()}
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);setHash(b.dataset.tab)});
 const TABS=['help','pdf','img','col','mov','sig','qr','av'];
@@ -3411,7 +3421,27 @@ function eventOf(it,evs){if(!it.date)return null;const k=(it.date.getMonth()+1)*
 function parseNotes(txt){return txt.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const i=l.search(/[:：]/);return i>0&&i<15?{name:l.slice(0,i).trim(),text:l.slice(i+1).trim()}:{name:'',text:l}}).filter(n=>n.text)}
 
 /* --- 장면 만들기 --- */
-function movPlan(){
+// 자동 자막: 자막을 직접 달지 않은 사진에 행사·달에 어울리는 문장을 돌려 가며 붙임 (사진 내용은 보지 않음)
+const M_EVCAP=[e=>'우리 반의 '+e,e=>e+', 기억나?',e=>'함께라서 좋았던 '+e,e=>e+'의 한 장면',e=>e+' 그날'];
+const M_MCAP={3:['어색하게 시작한 첫 만남','새 교실, 새 친구들','설렘 가득 3월'],4:['봄바람 불던 4월','벚꽃보다 환한 웃음','조금씩 가까워진 우리'],5:['햇살 좋은 5월','초록빛 하루','웃음이 끊이지 않던 날'],6:['한 뼘 더 자란 우리','여름이 오는 길목','오늘도 열심히'],7:['뜨거웠던 7월','방학 전 마지막 추억','여름의 한가운데'],8:['다시 만난 반가운 얼굴','늦여름의 교실','2학기 준비 완료'],9:['다시 시작하는 2학기','가을바람 솔솔','새로운 마음으로'],10:['하늘 높은 10월','가을빛 추억','함께 뛰고 웃던 날'],11:['차곡차곡 쌓인 시간','어느새 11월','우리만의 이야기'],12:['반짝반짝 12월','한 해를 돌아보며','따뜻했던 겨울날'],1:['새해에도 함께','겨울 속 따뜻한 우리','조금 더 자란 우리'],2:['마지막 2월','이제는 안녕, 그리고 고마워','오래 기억할 우리'],0:['그날의 한 장면','평범해서 더 소중한 하루','우리가 함께한 순간']};
+function mAutoCapper(){const on=$('#mAutoTxt')&&$('#mAutoTxt').checked,used={};let prevEv='';
+  return (it,ev)=>{if(!on)return ev||'';let c='';
+    if(ev){const k='e:'+ev,i=used[k]=(used[k]||0)+1;if(ev!==prevEv||i%2===1)c=M_EVCAP[(i-1+ev.length)%M_EVCAP.length](ev)}
+    if(!c){const d=it&&it.date?new Date(it.date):null,m=d&&!isNaN(d)?d.getMonth()+1:0,L=M_MCAP[m]||M_MCAP[0],k='m:'+m,i=used[k]=(used[k]||0)+1;c=L[(i-1)%L.length]}
+    prevEv=ev||'';return c}}
+function mSimple(){return mMode==='simple'}
+let mMode=(()=>{try{return localStorage.getItem('dalbodre_mov_mode')||'full'}catch(e){return 'full'}})();
+function mSetMode(m,quiet){mMode=m;try{localStorage.setItem('dalbodre_mov_mode',m)}catch(e){}
+  document.querySelectorAll('[data-mmode]').forEach(b=>b.classList.toggle('on',b.dataset.mmode===m));$('#tab-mov').classList.toggle('simple',m==='simple');
+  $('#mModeL').textContent=m==='simple'?'사진·영상을 넣은 순서대로 이어 붙이고, 음악과 부드러운 넘김, 시작·끝 페이드만 넣어요.':'날짜순 정리, 달별 장, 행사·자동 자막, 학생 글, 숫자 장면, 담임 한마디까지 넣어요.';
+  if(!quiet&&!mPlayRAF)movRender()}
+document.querySelectorAll('[data-mmode]').forEach(b=>b.onclick=()=>mSetMode(b.dataset.mmode));
+function movPlan(){if(!mSimple())return movPlanFull();
+  const off={mSortDate:false,mChapters:false,mAutoTxt:false,mCollage:false,mStats:false},txt={mEvents:'',mTitle:'',mSub:'',mNotes:'',mTeacher:'',mEnd:''},keep={},caps=mItems.map(it=>it.cap);
+  for(const k in off){const e=$('#'+k);if(e){keep[k]=e.checked;e.checked=off[k]}}for(const k in txt){const e=$('#'+k);if(e){keep[k]=e.value;e.value=''}}
+  mItems.forEach(it=>it.cap='');
+  try{return movPlanFull()}finally{for(const k in off){const e=$('#'+k);if(e)e.checked=keep[k]}for(const k in txt){const e=$('#'+k);if(e)e.value=keep[k]}mItems.forEach((it,i)=>it.cap=caps[i])}}
+function movPlanFull(){
   const T=$('#mTrans').value==='fade'?0.7:0;
   const evs=parseEvents($('#mEvents').value),notes=parseNotes($('#mNotes').value);
   let items=mItems.slice();
@@ -3439,7 +3469,7 @@ function movPlan(){
     const units=nImg/gsize*(gsize>1?1.25:1);per=Math.max(1.6,Math.min(12,avail/units));
   }
   // 장면 목록
-  const segs=[],photoScenes=[];
+  const segs=[],photoScenes=[],mAC=mAutoCapper();
   if(title||sub)segs.push({type:'intro',dur:4.2});
   groups.forEach((g,gi)=>{
     if(groups.length>1){
@@ -3450,13 +3480,13 @@ function movPlan(){
     let i=0;const L=g.items;
     while(i<L.length){
       const it=L[i];
-      if(it.kind==='vid'){const s={type:'video',it,dur:Math.max(1.5,clipSec?Math.min(clipSec,it.dur):it.dur),cap:it.cap||eventOf(it,evs)||'',pill:groups.length>1&&g.key!==99?((g.key>12?g.key-12:g.key)+'월'):''};segs.push(s);photoScenes.push(s);i++;continue}
+      if(it.kind==='vid'){const s={type:'video',it,dur:Math.max(1.5,clipSec?Math.min(clipSec,it.dur):it.dur),cap:it.cap||mAC(it,eventOf(it,evs))||'',pill:groups.length>1&&g.key!==99?((g.key>12?g.key-12:g.key)+'월'):''};segs.push(s);photoScenes.push(s);i++;continue}
       const ev=eventOf(it,evs);
       if(ev){let n=0;while(i+n<L.length&&L[i+n].kind==='img'&&eventOf(L[i+n],evs)===ev)n++;if(n>=2&&!(segs.length&&segs[segs.length-1].ev===ev))segs.push({type:'event',dur:2.3,name:ev,ev})}
       // 같은 행사(또는 행사 없음)끼리 묶기
       const run=[];while(i<L.length&&L[i].kind==='img'&&eventOf(L[i],evs)===ev&&run.length<gsize){run.push(L[i]);i++}
       const pill=groups.length>1&&g.key!==99?((g.key>12?g.key-12:g.key)+'월'):'';
-      const s=run.length>1?{type:'collage',its:run,dur:per*1.25,cap:ev||'',pill,ev}:{type:'photo',it:run[0],dur:per,cap:run[0].cap||ev||'',pill,ev};
+      const s=run.length>1?{type:'collage',its:run,dur:per*1.25,cap:mAC(run[0],ev)||'',pill,ev}:{type:'photo',it:run[0],dur:per,cap:run[0].cap||mAC(run[0],ev)||'',pill,ev};
       segs.push(s);photoScenes.push(s);
     }
   });
@@ -3657,6 +3687,7 @@ function drawMovFrame(x,W,H,plan,t){
   x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);
   const fam=movFontFam(),act=activeSegs(plan,t);
   act.forEach((s,k)=>{const a=k>0&&plan.T?clamp01((t-s.start)/plan.T):1;x.save();x.globalAlpha=a;drawScene(x,W,H,s,t,fam,plan);x.restore()});
+  if(t<0.6){x.fillStyle='rgba(0,0,0,'+(1-clamp01(t/0.6))+')';x.fillRect(0,0,W,H)}
   const end=plan.total;if(t>end-0.8){x.fillStyle='rgba(0,0,0,'+clamp01((t-(end-0.8))/0.8)+')';x.fillRect(0,0,W,H)}
   x.restore();
 }
@@ -3768,7 +3799,8 @@ function movRender(keepEdit){
     if(mItems.length){const s0=plan.segs.find(s=>s.type==='photo'||s.type==='collage')||plan.segs[0];drawMovFrame(x,cv.width,cv.height,plan,s0.start+Math.min(s0.dur*.6,2))}
     else{x.fillStyle='#f3eeff';x.fillRect(0,0,cv.width,cv.height)}}
 }
-['mAspect','mRes','mDur','mLen','mCollage','mSortDate','mChapters','mEvents','mFit','mKen','mTrans','mTitle','mSub','mNotes','mMix','mStats','mTeacher','mEnd','mFont','mBg','mMood','mClip','mClipSound'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(!mPlayRAF)movRender()}));
+['mAspect','mRes','mDur','mLen','mCollage','mSortDate','mChapters','mEvents','mFit','mKen','mTrans','mTitle','mSub','mNotes','mMix','mStats','mTeacher','mEnd','mFont','mBg','mMood','mClip','mClipSound','mAutoTxt'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(!mPlayRAF)movRender()}));
+mSetMode(mMode,true);
 $('#mFont').addEventListener('input',()=>loadFonts().then(()=>{if(!mPlayRAF)movRender()}));
 
 /* --- 재생 --- */
