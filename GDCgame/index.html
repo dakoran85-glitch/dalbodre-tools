@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
-<meta name="app-version" content="18">
+<meta name="app-version" content="19">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -123,6 +123,8 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
 .fin small{font-size:.62em;color:#6b5f7a;margin-left:4px}
 @media (max-width:800px){.finCols{grid-template-columns:1fr}}
 .cheer{margin:12px auto 0;text-align:center;font-family:"Jua",sans-serif;font-size:26px;background:#fff3c4;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;max-width:900px}.cheer small{display:block;font-size:17px;color:#6b5f7a}.cheerP{margin-top:6px;font-size:18px;background:#fff3c4;border:3px solid var(--ink);border-radius:14px;padding:4px 10px;display:inline-block}
+#tgInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.maker{flex:none;font-size:14px!important}.tgTop .logo,.tgTop .sm,.tgTop .bgmCtl{flex:none;white-space:nowrap}
+.tgOv .box{max-height:calc(100% - 16px);overflow:auto}.box.wide .fin{font-size:24px;padding:4px 12px;margin:5px 0}.box.wide h2{font-size:34px}.box.wide .cheer{margin-top:8px;padding:5px 12px;font-size:22px}
 .tgOv .box.wide{min-width:min(1100px,96%)}
 @media (max-width:820px){.tgMain{grid-template-columns:1fr;grid-template-rows:1fr auto}.tgRank{max-height:32vh}}
 .tgJoin{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:4px solid var(--ink);background:#fff}
@@ -403,7 +405,10 @@ const WALLS = {
   ice:    {c:['#c4f0ff','#a9e5fb','#d9f7ff','#9bd9f3','#b5ecff'], m:'#ffffff', rim:'#2f7fae'},
   cookie: {c:['#d0904f','#bd7e41','#dda062','#c78748','#b97a3e'], m:'#ffd6e8', rim:'#5c3414'},
   wood:   {c:['#d39a5e','#c28a4f','#e0ab70','#c99257','#b98048'], m:'#7d5229', rim:'#4b2e12'},
+  gold:   {c:['#ffd700','#ffc800','#ffe44d','#f5b800','#ffdb26'], m:'#fff8c9', rim:'#8a5a00'},
 };
+// 황금 벽: 판의 seed로 정해져서 TV와 모든 모둠 기기에서 같은 벽이 황금 벽이 됨 (통과하면 2개)
+const isGold = (seed, i) => i > 0 && rngS((seed|0) * 31 + i * 7919)() < .14;
 function bricks(x, W, H, bh, st, seed){
   x.fillStyle = st.m; x.fillRect(0,0,W,H);
   const r = rngS(seed), bw = bh*2.1, g = Math.max(1.5, bh*.13);
@@ -704,7 +709,8 @@ function calibrate(now){ // 전신이 보이면 2초 버티기
 const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function startRound(cfg, elapsedMs = 0){
   Object.assign(G, { gap:cfg.gap, dur:cfg.dur, thr:cfg.thr, seq:seqFor(cfg.seed, cfg.diff, Math.ceil(cfg.dur/cfg.gap)+2), theme: cfg.theme ?? 0,
-    t0:performance.now()-elapsedMs, idx:-1, wall:null, res:null, passed:0, lastPass:0, hold:0, phase:'play', seed:cfg.seed });
+    t0:performance.now()-elapsedMs, idx:-1, wall:null, res:null, passed:0, lastPass:0, hold:0, phase:'play', seed:cfg.seed, final:!!cfg.final, x2:!!cfg.x2 });
+  if (cfg.final) setTimeout(() => banner(cfg.x2 ? '결승전! 점수 2배' : '결승전!', '#ffc800', 1600), 50);
   $('#hThr').style.left = G.thr + '%'; $('#hWalls').textContent = 0;
   overlay(''); G.cd = 0;
 }
@@ -713,14 +719,15 @@ function judge(now){
   const el = now - G.t0, gapMs = G.gap*1000;
   if (el < 0){
     const c = Math.ceil(-el/1000); if (c !== G.cd){ G.cd = c; banner(String(c), '#fff', 800); tone(440,.1); }
-    G.pct = scorePose(LM, G.seq[0].a); $('#hTime').textContent = fmt(G.dur); sub('곧 첫 번째 벽이 와요! 첫 친구 준비!'); return -1;
+    G.pct = scorePose(LM, G.seq[0].a); $('#hTime').textContent = fmt(G.dur); sub(G.final ? '🏆 결승전! 첫 친구 준비!' : '곧 첫 번째 벽이 와요! 첫 친구 준비!'); return -1;
   }
   if (G.cd){ G.cd = 0; banner('시작!', 'var(--y)'); tone(784,.2); }
   if (el >= G.dur*1000){ return endRound(); }
   const i = Math.floor(el/gapMs);
   if (i !== G.idx){
-    G.idx = i; G.wall = G.seq[i % G.seq.length]; G.res = null; G.hold = 0;
-    sub(i ? '다음 친구 차례! 벽 모양대로 자세를 잡아요' : `벽 모양대로 자세! ${G.thr}% 넘기고 1.5초 버티기`);
+    G.idx = i; G.wall = G.seq[i % G.seq.length]; G.res = null; G.hold = 0; G.gold = isGold(G.seed, i);
+    if (G.gold){ sub('✨ 황금 벽! 통과하면 2개!'); banner('황금 벽!', '#ffc800', 900); }
+    else sub(i ? '다음 친구 차례! 벽 모양대로 자세를 잡아요' : `벽 모양대로 자세! ${G.thr}% 넘기고 1.5초 버티기`);
   }
   const p = (el - i*gapMs)/gapMs;
   G.pct = scorePose(LM, G.wall.a);
@@ -734,7 +741,7 @@ function judge(now){
 }
 function resolveWall(ok, el){
   G.res = ok ? 'pass' : 'fail'; G.fxT = performance.now();
-  if (ok){ G.passed++; G.lastPass = Math.round(el); $('#hWalls').textContent = G.passed; banner('통과!', 'var(--ok)'); sfxPass(); sub('나이스! 다음 친구 준비!'); }
+  if (ok){ G.passed += G.gold ? 2 : 1; G.lastPass = Math.round(el); $('#hWalls').textContent = G.passed; banner(G.gold ? '황금 통과! +2' : '통과!', G.gold ? '#ffc800' : 'var(--ok)'); sfxPass(); sub('나이스! 다음 친구 준비!'); }
   else { banner('쾅!', 'var(--bad)'); sfxBang(); navigator.vibrate?.(200); sub('아깝다! 다음 친구 준비!'); }
   onWall && onWall(ok);
 }
@@ -765,10 +772,10 @@ function camCover(x0, y0, w, h){ const vw = video.videoWidth||640, vh = video.vi
 function drawPreview(){ // 왼쪽 위: 지금 다가오는 벽 모양 카드 (멀리 있어도 모양이 잘 보이게)
   if (!G.wall || G.res) return;
   const W = cv.width, H = cv.height, d = W/innerWidth, iw = Math.round(Math.min(W*.34, H*.24)), ih = Math.round(iw*1.3);
-  const x0 = 10*d, y0 = 104*d, img = wallImg(G.wall, THEMES[G.theme||0].wall);
+  const x0 = 10*d, y0 = 104*d, img = wallImg(G.wall, G.gold ? 'gold' : THEMES[G.theme||0].wall);
   const sc = Math.min(iw/img.width, ih/img.height), w = img.width*sc, h = img.height*sc;
   cx.drawImage(img, x0 + (iw-w)/2, y0 + (ih-h)/2, w, h);
-  outlineText(cx, '이 모양!', x0+iw/2, y0+ih+24*d, 20*d, '#ffe14a', 5*d);
+  outlineText(cx, G.gold ? '황금 벽 ×2!' : '이 모양!', x0+iw/2, y0+ih+24*d, 20*d, '#ffe14a', 5*d);
 }
 function drawInset(){ // 오른쪽 위 작은 카메라 창 + 벽 모양 테두리
   const W = cv.width, H = cv.height, d = W/innerWidth, iw = Math.round(Math.min(W*.34, H*.24)), ih = Math.round(iw*1.3);
@@ -808,12 +815,12 @@ function drawPhoneStage(p, now){
   // 다가오는 벽
   const fxT = (now - G.fxT)/450;
   if (p >= 0 && G.wall && !(G.res === 'pass' && fxT > 1) && !(G.res === 'fail' && fxT > .15)){
-    const ZW = 4.5, z = 1 + (ZW-1)*Math.pow(1-Math.min(p,1), 1.1), s = 1/z, img = tvWall(G.wall, 1, u, Lw, th.wall);
+    const ZW = 4.5, z = 1 + (ZW-1)*Math.pow(1-Math.min(p,1), 1.1), s = 1/z, img = tvWall(G.wall, 1, u, Lw, G.gold ? 'gold' : th.wall);
     let ww = img.width*s, wh = img.height*s, X = vx-ww/2, Y = py(z)-wh;
     if (G.res === 'pass'){ cx.globalAlpha = Math.max(0, 1-fxT); const k = 1 + fxT*.25; X -= ww*(k-1)/2; Y -= wh*(k-1); ww *= k; wh *= k; }
     else cx.globalAlpha = p > .9 ? .8 : 1;
     cx.drawImage(img, X, Y, ww, wh); cx.globalAlpha = 1;
-    if (!G.res){ const left = Math.ceil((1-p)*G.gap); outlineText(cx, left, vx, Y-u*.12, u*.8*Math.max(.6, s*1.3), left <= 1 ? '#ff4b4b' : '#fff'); }
+    if (!G.res){ const left = Math.ceil((1-p)*G.gap); outlineText(cx, left, vx, Y-u*.12, u*.8*Math.max(.6, s*1.3), left <= 1 ? '#ff4b4b' : '#fff'); if (G.gold) outlineText(cx, '✨ 황금 벽 ×2', vx, Y-u*.12-u*.8*Math.max(.6, s*1.3), u*.32, '#ffd700'); }
   }
   // 내 캐릭터
   const kp = packKp(LM) || kpOf(figure(STAND_A));
@@ -930,7 +937,7 @@ async function team(room, no, name){
   const waitRoom = () => { G.phase='wait'; overlay(''); sub(''); banner('준비 완료!','var(--ok)',1200);
     sub(`${name} 준비 완료! 선생님이 시작하면 벽이 와요 (방 ${room})`); hello(); };
   const showTot = () => { const e = $('#myTot'); if (!e) return; const c = G.tot;
-    e.innerHTML = c && G.phase === 'end' && c[2] ? `<div><b>이번 판 ${c[3]}등</b> <span class="pt">+${c[4]}점</span></div>${c[5] ? '<div class="cheerP">📣 응원상! 지난 판보다 가장 많이 늘었어요 (+1점 포함)</div>' : ''}<div class="cumRow"><span>누적 점수<b class="pt">${c[0]}점</b></span><span>누적 개수<b>🧱 ${c[1]}개</b></span></div><small>${c[2]}판 합계</small>` : ''; };
+    e.innerHTML = c && G.phase === 'end' && c[2] ? `<div><b>이번 판 ${c[3]}등</b> <span class="pt">+${c[4]}점</span></div>${c[6] ? '<div class="cheerP">🎉 우리 팀 신기록!</div> ' : ''}${c[5] ? '<div class="cheerP">📣 응원상! 지난 판보다 가장 많이 늘었어요 (+1점 포함)</div>' : ''}<div class="cumRow"><span>누적 점수<b class="pt">${c[0]}점</b></span><span>누적 개수<b>🧱 ${c[1]}개</b></span></div><small>${c[2]}판 합계</small>` : ''; };
   onWall = ok => { N.pub('team', {t:'wall', team:no, name, ok, idx:G.idx, walls:G.passed, last:G.lastPass}); };
   onEnd = () => { N.pub('team', {t:'end', team:no, name, walls:G.passed, last:G.lastPass}); sub(''); $('#banner').style.opacity = 0;
     overlay(`<h2>${esc2(name)} 끝!</h2><p style="font-size:52px;font-weight:900;margin:10px 0">🧱 ${G.passed}개</p><div id="myTot" class="myTot"></div><p class="note">TV에서 전체 순위를 확인해요. 선생님이 한 판 더를 누르면 바로 다시 시작돼요.</p><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button>`); };
@@ -1012,13 +1019,13 @@ function tv(){
   function renderRank(){
     $('#tgList').innerHTML = ranked().map((t,i) => `<div class="rkRow ${online(t)?'':'off'}" style="border-left:10px solid ${tcol(t.team)}"><b class="n">${i+1}</b><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}${online(t)?'':'<small>연결 끊김</small>'}</div><b class="w">${t.walls}<small>개</small></b></div>`).join('');
   }
-  function start(){
+  function start(opt = {}){
     lastTheme = (lastTheme + 1 + Math.floor(Math.random()*(THEMES.length-1))) % THEMES.length;
-    cfg = { seed: Math.floor(Math.random()*1e9), dur:+$('#sDur').value, gap:+$('#sGap').value, thr:+$('#sThr').value, diff:+$('#sDiff').value, lead:3000, theme:lastTheme };
+    cfg = { seed: Math.floor(Math.random()*1e9), dur:+$('#sDur').value, gap:+$('#sGap').value, thr:+$('#sThr').value, diff:+$('#sDiff').value, lead:3000, theme:lastTheme, final:!!opt.final, x2:!!opt.x2 };
     total = Math.floor(cfg.dur/cfg.gap); seq = seqFor(cfg.seed, cfg.diff, total+2);
     teams.forEach(t => { t.walls=0; t.last=0; t.pct=0; t.passIdx=-1; t.kp=null; });
     lanes = [...teams.values()].sort((a,b)=>a.team-b.team);
-    phase = 'play'; goalDone = false; t0 = Date.now() + cfg.lead; curI = -1; fx = []; parts = []; lastCd = 0;
+    phase = 'play'; goalDone = false; allPass = 0; conf = []; t0 = Date.now() + cfg.lead; curI = -1; fx = []; parts = []; lastCd = 0;
     N.pub('tv', {t:'start', cfg});
     show('tvGame'); $('#tgOv').hidden = true; tone(523,.15); bgmPlay();
     cancelAnimationFrame(rafTv); rafTv = requestAnimationFrame(stage);
@@ -1034,8 +1041,9 @@ function tv(){
     phase = 'end';
     const r = ranked(), medal = ['🥇','🥈','🥉'];
     // 판 점수: 1등 10점, 2등 9점 ... (개수가 같으면 같은 등수·같은 점수)
-    r.forEach(t => { const rank = 1 + r.filter(o => o.walls > t.walls).length, pts = Math.max(1, 11 - rank);
-      const c = tot.get(t.team) || {pts:0, walls:0, rounds:0}; c.gain = c.rounds ? t.walls - (c.lastW||0) : null; c.lastW = t.walls; c.cheer = false; c.pts += pts; c.walls += t.walls; c.rounds++; c.rank = rank; c.add = pts; c.name = t.name; tot.set(t.team, c); });
+    const mult = cfg.final && cfg.x2 ? 2 : 1; allBest = Math.max(allBest, allPass);
+    r.forEach(t => { const rank = 1 + r.filter(o => o.walls > t.walls).length, pts = Math.max(1, 11 - rank) * mult;
+      const c = tot.get(t.team) || {pts:0, walls:0, rounds:0}; c.gain = c.rounds ? t.walls - (c.lastW||0) : null; c.lastW = t.walls; c.cheer = false; c.rec = c.rounds > 0 && t.walls > (c.best||0); c.best = Math.max(c.best||0, t.walls); c.pts += pts; c.walls += t.walls; c.rounds++; c.rank = rank; c.add = pts; c.name = t.name; tot.set(t.team, c); });
     // 응원상: 지난 판보다 가장 많이 늘어난 모둠 (+1점)
     const gains = r.map(t => tot.get(t.team).gain).filter(g => g != null), best = gains.length ? Math.max(...gains) : 0;
     const cheers = best > 0 ? r.filter(t => tot.get(t.team).gain === best) : [];
@@ -1043,22 +1051,24 @@ function tv(){
     const cheerHtml = cheers.length ? `<div class="cheer">📣 <b>응원상</b> ${cheers.map(t => `<span style="color:${tcol(t.team)}">${esc(t.name)}</span>`).join(', ')} <small>지난 판보다 ${best}개 더 깼어요! 보너스 +1점</small></div>` : '';
     const cum = [...tot.entries()].map(([team,c]) => ({team, ...c, name: teams.get(team)?.name || c.name})).sort((a,b) => b.pts-a.pts || b.walls-a.walls || a.team-b.team);
     const rounds = Math.max(0, ...cum.map(c => c.rounds));
-    const thisR = r.map(t => { const c = tot.get(t.team); return `<div class="fin" style="border-left:12px solid ${tcol(t.team)}"><span>${medal[c.rank-1]||c.rank}</span><b style="color:${tcol(t.team)}">${esc(t.name)}</b><em>${c.cheer ? '📣 ' : ''}${t.walls}개 <span class="pt">+${c.add}점</span></em></div>`; }).join('');
+    const thisR = r.map(t => { const c = tot.get(t.team); return `<div class="fin" style="border-left:12px solid ${tcol(t.team)}"><span>${medal[c.rank-1]||c.rank}</span><b style="color:${tcol(t.team)}">${esc(t.name)}</b><em>${c.rec ? '<small style="color:#e8590c">🎉신기록</small> ' : ''}${c.cheer ? '📣 ' : ''}${t.walls}개 <span class="pt">+${c.add}점</span></em></div>`; }).join('');
     const cumR = cum.map((c,i) => { const rank = 1 + cum.filter(o => o.pts > c.pts).length; return `<div class="fin cum" style="border-left:12px solid ${tcol(c.team)}"><span>${medal[rank-1]||rank}</span><b style="color:${tcol(c.team)}">${esc(c.name)}</b><em class="pt">${c.pts}점</em><em><small>🧱</small>${c.walls}개</em></div>`; }).join('');
-    $('#tgOv').innerHTML = `<div class="box wide"><h2>🏆 ${rounds}판 결과</h2>${r.length ? `<div class="finCols"><div><h3>이번 판</h3>${thisR}</div><div><h3>누적 순위 <small style="font-size:18px">(${rounds}판 합계)</small></h3>${cumR}</div></div>${cheerHtml}` : '<p class="note">참가한 모둠이 없어요</p>'}<p class="note" style="text-align:center;margin:10px 0 0">판 점수: 1등 10점, 2등 9점, 3등 8점 … (개수가 같으면 같은 점수). 지난 판보다 가장 많이 늘어난 모둠은 응원상 +1점. 그만하기를 누르면 누적이 처음부터 다시 시작돼요.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="tgAgain">한 판 더</button><button class="btn ghost" id="tgStop">그만하기</button></div></div>`;
+    const champ = cfg.final && cum.length ? `<div class="cheer" style="font-size:32px;background:#ffe9a8">👑 최종 우승 <span style="color:${tcol(cum[0].team)}">${esc(cum[0].name)}</span> <small>${cum[0].pts}점 · 결승전${mult > 1 ? ' 점수 2배' : ''}</small></div>` : '';
+    $('#tgOv').innerHTML = `<div class="box wide"><h2>${cfg.final ? '🏆 결승전 결과' : `🏆 ${rounds}판 결과`}</h2>${champ}${r.length ? `<div class="finCols"><div><h3>이번 판</h3>${thisR}</div><div><h3>누적 순위 <small style="font-size:18px">(${rounds}판 합계)</small></h3>${cumR}</div></div>${cheerHtml}${lanes.length > 1 ? `<div class="cheer" style="background:#e6f8ec">🤝 우리 반 모두 통과 <b>${allPass}번</b> <small>오늘 최고 기록 ${allBest}번${allPass && allPass >= allBest ? ' · 반 신기록!' : ''}</small></div>` : ''}` : '<p class="note">참가한 모둠이 없어요</p>'}<p class="note" style="text-align:center;margin:10px 0 0">판 점수: 1등 10점, 2등 9점, 3등 8점 … (개수가 같으면 같은 점수). 지난 판보다 가장 많이 늘어난 모둠은 응원상 +1점. 그만하기를 누르면 누적이 처음부터 다시 시작돼요.</p><div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn" id="tgAgain">한 판 더</button><button class="btn" id="tgFinal" style="background:#ffd700">🏆 결승전 시작</button><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="tgX2" style="width:22px;height:22px"> 결승전 점수 2배</label><button class="btn ghost" id="tgStop">그만하기</button></div></div>`;
     $('#tgOv').hidden = false;
-    $('#tgAgain').onclick = start;
-    $('#tgStop').onclick = () => { phase='lobby'; tot.clear(); cancelAnimationFrame(rafTv); show('tv'); renderLobby(); };
+    $('#tgAgain').onclick = () => start();
+    $('#tgFinal').onclick = () => start({final:true, x2:$('#tgX2').checked});
+    $('#tgStop').onclick = () => { phase='lobby'; tot.clear(); allBest = 0; cancelAnimationFrame(rafTv); show('tv'); renderLobby(); };
     tone(784,.15); setTimeout(()=>tone(1046,.3),160);
   }
-  $('#tvStart').onclick = start;
+  $('#tvStart').onclick = () => start();
   $('#tgEnd').onclick = end;
   $('#tgFs').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); };
   $('#tgSnd').onclick = e => { SOUND = !SOUND; e.target.textContent = SOUND ? '효과음 켬' : '효과음 끔'; };
   setInterval(() => {
     const el = phase==='play' ? Date.now()-t0 : 0;
     const sc = {}; teams.forEach(t => { if (!t.demo) sc[t.team] = [t.walls, t.last]; });
-    const tt = {}; tot.forEach((c,k) => { tt[k] = [c.pts, c.walls, c.rounds, c.rank, c.add, c.cheer ? 1 : 0]; });
+    const tt = {}; tot.forEach((c,k) => { tt[k] = [c.pts, c.walls, c.rounds, c.rank, c.add, c.cheer ? 1 : 0, c.rec ? 1 : 0]; });
     N.pub('tv', {t:'state', phase, cfg, el, sc, tot:tt});
     if (phase === 'play' && el >= cfg.dur*1000 + 1200) end();
     if (phase === 'lobby') renderLobby(); else renderRank();
@@ -1077,7 +1087,7 @@ function tv(){
   /* --- 무대 그리기 --- */
   const cv2 = $('#tgCv'), x = cv2.getContext('2d');
   
-  let rafTv = 0, lastCd = 0, finT = 0, conf = [], goalDone = false;
+  let rafTv = 0, lastCd = 0, finT = 0, conf = [], goalDone = false, allPass = 0, allBest = 0;
   const FIN_MS = 4200, FIN_RUN = 2300;
   function resolveWall(i){
     const n = lanes.length; if (!n) return; let ok = 0;
@@ -1086,6 +1096,7 @@ function tv(){
       fx.push({lane:k, text: pass ? '통과!' : '쾅!', col: pass ? '#1fbf5f' : '#ff4b4b', t:performance.now()});
       if (!pass){ t.hitT = performance.now(); spawnBricks(k); }
     });
+    if (n > 1 && ok === n) allPass++;
     const big = n === 1 ? (ok ? '통과!' : '쾅!') : ok === n ? '모두 통과!' : ok === 0 ? '쾅!' : `통과 ${ok}/${n}`;
     fx.push({big, col: ok === n ? '#1fbf5f' : ok ? '#ffc21a' : '#ff4b4b', t:performance.now()});
     ok ? sfxPass() : sfxBang();
@@ -1122,16 +1133,17 @@ function tv(){
     if (phase === 'play' && i !== curI){ if (curI >= 0) resolveWall(curI); curI = i; }
     const p = el >= 0 ? (el - i*gapMs)/gapMs : -1;
     if (phase === 'play' && i >= 0 && i < total){
-      const z = 1 + (6-1)*Math.pow(1-p, 1.1), s = 1/z, img = tvWall(seq[i], n, u, Lw, th.wall);
+      const gold = isGold(cfg.seed, i), z = 1 + (6-1)*Math.pow(1-p, 1.1), s = 1/z, img = tvWall(seq[i], n, u, Lw, gold ? 'gold' : th.wall);
       const ww = img.width*s, wh = img.height*s, by = py(z);
       x.globalAlpha = p > .92 ? Math.max(.55, 1-(p-.92)*6) : 1;
       x.drawImage(img, vx-ww/2, by-wh, ww, wh); x.globalAlpha = 1;
       const left = Math.ceil((1-p)*cfg.gap);
       outlineText(x, left, vx, by-wh-u*.12, u*.9*Math.max(.55,s*1.3), left <= 1 ? '#ff4b4b' : '#fff');
+      if (gold) outlineText(x, '✨ 황금 벽! 통과하면 2개', vx, by-wh-u*.12-u*.9*Math.max(.55,s*1.3), u*.38, '#ffd700');
     }
     // 시작 카운트다운
     if (phase === 'play' && el < 0){ const c = Math.ceil(-el/1000); if (c !== lastCd){ lastCd = c; tone(440,.1); }
-      const k = 1 + ((-el)%1000)/1000*.3; outlineText(x, c, W/2, H*.52, H*.28*k, '#ffc21a', H*.03); outlineText(x, '준비!', W/2, H*.22, H*.08, '#fff'); }
+      const k = 1 + ((-el)%1000)/1000*.3; outlineText(x, c, W/2, H*.52, H*.28*k, '#ffc21a', H*.03); outlineText(x, cfg.final ? (cfg.x2 ? '🏆 결승전! 점수 2배' : '🏆 결승전!') : '준비!', W/2, H*.22, H*.08, cfg.final ? '#ffd700' : '#fff'); }
     // 결승 아치 (마지막 벽 뒤 골인 장면)
     const fe = phase === 'finish' ? now - finT : -1, fp = fe >= 0 ? Math.min(1, fe/FIN_RUN) : -1;
     if (fp >= 0 && fp < 1){
@@ -1155,7 +1167,7 @@ function tv(){
         const close = t.botOk && p > t.botAt - .18;
         kp = kpOf(figure(seq[i].a.map((v,j)=>v+Math.sin(now/380+j*1.7+k)*(close?4:38))));
         t.pct = close ? 86 + Math.round(Math.abs(Math.sin(now/500+k))*12) : 30 + Math.round(Math.abs(Math.sin(now/700+k))*35);
-        if (t.botOk && p > t.botAt && t.passIdx !== i){ t.passIdx = i; t.walls++; t.last = el; t.passT = now; tone(880,.08,'sine',.05); } }
+        if (t.botOk && p > t.botAt && t.passIdx !== i){ t.passIdx = i; t.walls += isGold(cfg.seed, i) ? 2 : 1; t.last = el; t.passT = now; tone(880,.08,'sine',.05); } }
       if (fp >= 0 && fp < 1){ const q = Math.sin(now/110 + k*1.3);
         kp = kpOf(figure([100+45*q, 60+40*q, 80-45*q, 120-40*q, 90+28*q, 100+18*q, 90-28*q, 100-18*q])); }
       else if (fp >= 1) kp = kpOf(figure([-120+Math.sin(now/200+k)*15,-120,-60-Math.sin(now/200+k)*15,-60,95,90,85,90]));
@@ -1194,7 +1206,7 @@ function tv(){
     else if (fp >= 0) outlineText(x, '마지막 질주!', W/2, H*.22, H*.09, '#fff', H*.016);
     // 상단 정보
     if (phase === 'play'){
-      $('#tgInfo').textContent = `${th.name} · 벽 ${Math.min(total, Math.max(1, i+1))} / ${total} · 통과 기준 ${cfg.thr}%`;
+      $('#tgInfo').textContent = `${cfg.final ? (cfg.x2 ? '🏆 결승전(2배) · ' : '🏆 결승전 · ') : ''}${th.name} · 벽 ${Math.min(total, Math.max(1, i+1))} / ${total} · 통과 기준 ${cfg.thr}%`;
       $('#tgTime').textContent = fmt(el < 0 ? cfg.dur : cfg.dur - el/1000);
     }
   }
