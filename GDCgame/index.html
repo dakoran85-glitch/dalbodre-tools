@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
-<meta name="app-version" content="20">
+<meta name="app-version" content="21">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -79,6 +79,7 @@ a{color:var(--blue)}
 .qr img{width:100%;height:auto;display:block}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .set label{font-size:14px;font-weight:700}
+.ptsRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ptsRow label{display:flex;align-items:center;gap:4px;font-size:15px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 8px}.ptsRow input{width:46px;font-size:17px;border:0;border-bottom:2px solid var(--ink);text-align:center;background:transparent}
 .set select{width:100%;padding:10px;border-radius:14px;background:#fff;border:3px solid var(--ink);font-size:17px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .lane{display:grid;grid-template-columns:52px 1fr 56px;gap:10px;align-items:center;background:#fff;border-radius:20px;padding:12px 14px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
@@ -208,7 +209,11 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
           <div><label>벽 간격</label><select id="sGap"><option value="3">3초 (아주 빠름)</option><option value="5">5초 (빠름)</option><option value="7" selected>7초</option><option value="9">9초 (여유)</option></select></div>
           <div><label>통과 기준</label><select id="sThr"><option value="40">40% (아주 너그러움)</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option><option value="90">90% (엄격)</option></select></div>
           <div><label>틀 난이도</label><select id="sDiff"><option value="1">쉬움</option><option value="2" selected>보통</option><option value="3">어려움</option><option value="4">최강 (외다리·옆차기)</option><option value="0">다 섞기</option></select></div>
+          <div><label>총 판 수</label><select id="sRounds"><option value="0">정하지 않음 (직접 넘기기)</option><option value="2">2판</option><option value="3" selected>3판</option><option value="4">4판</option><option value="5">5판</option><option value="6">6판</option><option value="8">8판</option><option value="10">10판</option></select></div>
+          <div><label>마지막 판</label><select id="sLast"><option value="0">보통 판</option><option value="1" selected>결승전</option><option value="2">결승전 2배</option></select></div>
         </div>
+        <div style="margin-top:10px"><label style="font-size:14px;font-weight:700">순위별 점수 <small style="font-weight:400;color:#6b5f7a">(판마다 등수대로 받는 점수)</small></label><div class="ptsRow" id="ptsRow"></div></div>
+        <p class="note" style="margin:6px 0 0">총 판 수를 정하면 한 판이 끝나고 10초 뒤에 다음 판이 저절로 시작돼요. 점수판에서 바로 넘기거나 멈출 수도 있어요.</p>
         <div class="row" style="margin-top:12px"><button class="btn ghost sm2" id="tvBot">🤖 가상 모둠 추가</button><button class="btn ghost sm2" id="tvBotClr">가상 모둠 빼기</button></div>
         <p class="note" style="margin:6px 0 0">혼자 시험할 때: 가상 모둠을 넣고, 내 폰으로 이 방에 들어와서 같이 해 보세요.</p>
         <div class="row" style="margin-top:14px"><button class="btn" id="tvStart">시작!</button><button class="btn ghost" data-go="home">처음으로</button></div>
@@ -408,6 +413,8 @@ const WALLS = {
   gold:   {c:['#ffd700','#ffc800','#ffe44d','#f5b800','#ffdb26'], m:'#fff8c9', rim:'#8a5a00'},
 };
 // 황금 벽: 판의 seed로 정해져서 TV와 모든 모둠 기기에서 같은 벽이 황금 벽이 됨 (통과하면 2개)
+const PTS_DEF = [10,9,8,7,6,5];
+function readPts(){ try { const a = JSON.parse(localStorage.cbm_pts || 'null'); if (Array.isArray(a) && a.length === 6) return a.map(v => Math.max(0, Math.min(99, +v || 0))); } catch(e){} return PTS_DEF.slice(); }
 const isGold = (seed, i) => i > 0 && rngS((seed|0) * 31 + i * 7919)() < .14;
 function bricks(x, W, H, bh, st, seed){
   x.fillStyle = st.m; x.fillRect(0,0,W,H);
@@ -994,6 +1001,12 @@ function tv(){
   const url = location.origin + location.pathname + '?room=' + room;
   try { const q = qrcode(0,'M'); q.addData(url); q.make(); $('#tvQr').innerHTML = $('#tgQr').innerHTML = q.createImgTag(6,0); } catch(e){ $('#tvQr').hidden = true; $('#tgQr').hidden = true; }
   let lastTheme = Math.floor(Math.random()*THEMES.length);
+  const savePts = () => { localStorage.cbm_pts = JSON.stringify([...$('#ptsRow').querySelectorAll('input')].map(i => +i.value || 0)); };
+  $('#ptsRow').innerHTML = readPts().map((v,k) => `<label>${k+1}등 <input type="number" min="0" max="99" inputmode="numeric" value="${v}">점</label>`).join('');
+  $('#ptsRow').oninput = savePts;
+  ['sRounds','sLast'].forEach(id => { const el = $('#'+id), k = 'cbm_'+id; if (localStorage[k] != null) el.value = localStorage[k]; el.onchange = () => { localStorage[k] = el.value; }; });
+  let roundNo = 0, autoT = 0, autoI = 0;
+  const clearAuto = () => { clearTimeout(autoT); clearInterval(autoI); autoT = autoI = 0; };
   const teams = new Map(), tot = new Map(); let phase = 'lobby', cfg = null, t0 = 0, seq = [], total = 0, curI = -1, lanes = [], fx = [], parts = [], conns = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const N = net(room, (topic, m) => {
@@ -1020,6 +1033,8 @@ function tv(){
     $('#tgList').innerHTML = ranked().map((t,i) => `<div class="rkRow ${online(t)?'':'off'}" style="border-left:10px solid ${tcol(t.team)}"><b class="n">${i+1}</b><div class="nm" style="color:${tcol(t.team)}">${esc(t.name)}${online(t)?'':'<small>연결 끊김</small>'}</div><b class="w">${t.walls}<small>개</small></b></div>`).join('');
   }
   function start(opt = {}){
+    clearAuto(); const plan = +$('#sRounds').value, lastMode = +$('#sLast').value;
+    if (opt.final == null && plan && roundNo + 1 === plan && lastMode){ opt = {final:true, x2:lastMode === 2}; }
     lastTheme = (lastTheme + 1 + Math.floor(Math.random()*(THEMES.length-1))) % THEMES.length;
     cfg = { seed: Math.floor(Math.random()*1e9), dur:+$('#sDur').value, gap:+$('#sGap').value, thr:+$('#sThr').value, diff:+$('#sDiff').value, lead:3000, theme:lastTheme, final:!!opt.final, x2:!!opt.x2 };
     total = Math.floor(cfg.dur/cfg.gap); seq = seqFor(cfg.seed, cfg.diff, total+2);
@@ -1038,11 +1053,12 @@ function tv(){
   }
   function results(){
     if (phase !== 'finish') return;
-    phase = 'end';
+    phase = 'end'; roundNo++;
+    const PTS = readPts(), plan = +$('#sRounds').value, lastMode = +$('#sLast').value, done = plan && roundNo >= plan;
     const r = ranked(), medal = ['🥇','🥈','🥉'];
     // 판 점수: 1등 10점, 2등 9점 ... (개수가 같으면 같은 등수·같은 점수)
     const mult = cfg.final && cfg.x2 ? 2 : 1; allBest = Math.max(allBest, allPass);
-    r.forEach(t => { const rank = 1 + r.filter(o => o.walls > t.walls).length, pts = Math.max(1, 11 - rank) * mult;
+    r.forEach(t => { const rank = 1 + r.filter(o => o.walls > t.walls).length, pts = (PTS[rank-1] ?? PTS[PTS.length-1]) * mult;
       const c = tot.get(t.team) || {pts:0, walls:0, rounds:0}; c.gain = c.rounds ? t.walls - (c.lastW||0) : null; c.lastW = t.walls; c.cheer = false; c.rec = c.rounds > 0 && t.walls > (c.best||0); c.best = Math.max(c.best||0, t.walls); c.pts += pts; c.walls += t.walls; c.rounds++; c.rank = rank; c.add = pts; c.name = t.name; tot.set(t.team, c); });
     // 응원상: 지난 판보다 가장 많이 늘어난 모둠 (+1점)
     const gains = r.map(t => tot.get(t.team).gain).filter(g => g != null), best = gains.length ? Math.max(...gains) : 0;
@@ -1053,12 +1069,25 @@ function tv(){
     const rounds = Math.max(0, ...cum.map(c => c.rounds));
     const thisR = r.map(t => { const c = tot.get(t.team); return `<div class="fin" style="border-left:12px solid ${tcol(t.team)}"><span>${medal[c.rank-1]||c.rank}</span><b style="color:${tcol(t.team)}">${esc(t.name)}</b><em>${c.rec ? '<small style="color:#e8590c">🎉신기록</small> ' : ''}${c.cheer ? '📣 ' : ''}${t.walls}개 <span class="pt">+${c.add}점</span></em></div>`; }).join('');
     const cumR = cum.map((c,i) => { const rank = 1 + cum.filter(o => o.pts > c.pts).length; return `<div class="fin cum" style="border-left:12px solid ${tcol(c.team)}"><span>${medal[rank-1]||rank}</span><b style="color:${tcol(c.team)}">${esc(c.name)}</b><em class="pt">${c.pts}점</em><em><small>🧱</small>${c.walls}개</em></div>`; }).join('');
-    const champ = cfg.final && cum.length ? `<div class="cheer" style="font-size:32px;background:#ffe9a8">👑 최종 우승 <span style="color:${tcol(cum[0].team)}">${esc(cum[0].name)}</span> <small>${cum[0].pts}점 · 결승전${mult > 1 ? ' 점수 2배' : ''}</small></div>` : '';
-    $('#tgOv').innerHTML = `<div class="box wide"><h2>${cfg.final ? '🏆 결승전 결과' : `🏆 ${rounds}판 결과`}</h2>${champ}${r.length ? `<div class="finCols"><div><h3>이번 판</h3>${thisR}</div><div><h3>누적 순위 <small style="font-size:18px">(${rounds}판 합계)</small></h3>${cumR}</div></div>${cheerHtml}${lanes.length > 1 ? `<div class="cheer" style="background:#e6f8ec">🤝 우리 반 모두 통과 <b>${allPass}번</b> <small>오늘 최고 기록 ${allBest}번${allPass && allPass >= allBest ? ' · 반 신기록!' : ''}</small></div>` : ''}` : '<p class="note">참가한 모둠이 없어요</p>'}<p class="note" style="text-align:center;margin:10px 0 0">판 점수: 1등 10점, 2등 9점, 3등 8점 … (개수가 같으면 같은 점수). 지난 판보다 가장 많이 늘어난 모둠은 응원상 +1점. 그만하기를 누르면 누적이 처음부터 다시 시작돼요.</p><div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn" id="tgAgain">한 판 더</button><button class="btn" id="tgFinal" style="background:#ffd700">🏆 결승전 시작</button><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="tgX2" style="width:22px;height:22px"> 결승전 점수 2배</label><button class="btn ghost" id="tgStop">그만하기</button></div></div>`;
+    const champ = (cfg.final || done) && cum.length ? `<div class="cheer" style="font-size:32px;background:#ffe9a8">👑 최종 우승 <span style="color:${tcol(cum[0].team)}">${esc(cum[0].name)}</span> <small>${cum[0].pts}점${cfg.final ? ' · 결승전' + (mult > 1 ? ' 점수 2배' : '') : ''}</small></div>` : '';
+    const manual = `<div class="row" style="justify-content:center;margin-top:12px;align-items:center"><button class="btn" id="tgAgain">한 판 더</button><button class="btn" id="tgFinal" style="background:#ffd700">🏆 결승전 시작</button><label class="note" style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="tgX2" style="width:22px;height:22px"> 결승전 점수 2배</label><button class="btn ghost" id="tgStop">그만하기</button></div>`;
+    const nextFinal = plan && roundNo + 1 === plan && lastMode;
+    const btns = done ? `<p class="note" style="text-align:center;margin:8px 0 0;font-size:18px">🎉 ${plan}판을 모두 마쳤어요!</p><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="tgNew">처음부터 새로 하기</button><button class="btn ghost" id="tgAgain">한 판 더</button><button class="btn ghost" id="tgStop">그만하기</button></div>`
+      : plan ? `<div id="autoBox"><p class="note" style="text-align:center;margin:8px 0 0;font-size:18px"><b id="autoSec">10</b>초 뒤에 ${nextFinal ? '🏆 결승전' : '다음 판'}(${roundNo+1}/${plan}판)이 시작돼요</p><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="tgNext">${nextFinal ? '🏆 결승전 바로 가기' : '다음 판 바로 가기'}</button><button class="btn ghost" id="tgPause">⏸ 잠깐 멈추기</button><button class="btn ghost" id="tgStop">그만하기</button></div></div>`
+      : manual;
+    $('#tgOv').innerHTML = `<div class="box wide"><h2>${cfg.final ? '🏆 결승전 결과' : `🏆 ${roundNo}판${plan ? ' / ' + plan + '판' : ''} 결과`}</h2>${champ}${r.length ? `<div class="finCols"><div><h3>이번 판</h3>${thisR}</div><div><h3>누적 순위 <small style="font-size:18px">(${rounds}판 합계)</small></h3>${cumR}</div></div>${cheerHtml}${lanes.length > 1 ? `<div class="cheer" style="background:#e6f8ec">🤝 우리 반 모두 통과 <b>${allPass}번</b> <small>오늘 최고 기록 ${allBest}번${allPass && allPass >= allBest ? ' · 반 신기록!' : ''}</small></div>` : ''}` : '<p class="note">참가한 모둠이 없어요</p>'}<p class="note" style="text-align:center;margin:10px 0 0">판 점수: ${PTS.map((v,k) => (k+1) + '등 ' + v + '점').join(', ')} (개수가 같으면 같은 점수)${mult > 1 ? ', 결승전은 2배' : ''}. 지난 판보다 가장 많이 늘어난 모둠은 응원상 +1점. 그만하기를 누르면 누적이 처음부터 다시 시작돼요.</p>${btns}</div></div>`;
     $('#tgOv').hidden = false;
-    $('#tgAgain').onclick = () => start();
-    $('#tgFinal').onclick = () => start({final:true, x2:$('#tgX2').checked});
-    $('#tgStop').onclick = () => { phase='lobby'; tot.clear(); allBest = 0; cancelAnimationFrame(rafTv); show('tv'); renderLobby(); };
+    const stopAll = () => { clearAuto(); phase='lobby'; tot.clear(); allBest = 0; roundNo = 0; cancelAnimationFrame(rafTv); show('tv'); renderLobby(); };
+    const bindManual = () => { if ($('#tgAgain')) $('#tgAgain').onclick = () => start({final:false}); if ($('#tgFinal')) $('#tgFinal').onclick = () => start({final:true, x2:$('#tgX2').checked}); $('#tgStop').onclick = stopAll; };
+    bindManual();
+    if ($('#tgNew')) $('#tgNew').onclick = () => { tot.clear(); allBest = 0; roundNo = 0; start(); };
+    if ($('#tgNext')){
+      let left = 10; const go = () => start();
+      $('#tgNext').onclick = go;
+      $('#tgPause').onclick = () => { clearAuto(); $('#autoBox').outerHTML = manual; bindManual(); };
+      autoI = setInterval(() => { left--; const e = $('#autoSec'); if (e) e.textContent = left; if (left <= 3 && left > 0) tone(660,.08); }, 1000);
+      autoT = setTimeout(go, 10000);
+    }
     tone(784,.15); setTimeout(()=>tone(1046,.3),160);
   }
   $('#tvStart').onclick = () => start();
@@ -1206,7 +1235,7 @@ function tv(){
     else if (fp >= 0) outlineText(x, '마지막 질주!', W/2, H*.22, H*.09, '#fff', H*.016);
     // 상단 정보
     if (phase === 'play'){
-      $('#tgInfo').textContent = `${cfg.final ? (cfg.x2 ? '🏆 결승전(2배) · ' : '🏆 결승전 · ') : ''}${th.name} · 벽 ${Math.min(total, Math.max(1, i+1))} / ${total} · 통과 기준 ${cfg.thr}%`;
+      $('#tgInfo').textContent = `${cfg.final ? (cfg.x2 ? '🏆 결승전(2배) · ' : '🏆 결승전 · ') : ''}${roundNo+1}${+$('#sRounds').value ? '/' + $('#sRounds').value : ''}판 · ${th.name} · 벽 ${Math.min(total, Math.max(1, i+1))} / ${total} · 통과 기준 ${cfg.thr}%`;
       $('#tgTime').textContent = fmt(el < 0 ? cfg.dur : cfg.dur - el/1000);
     }
   }
