@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
+<meta name="app-version" content="16">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1147,6 +1148,34 @@ function go(id){
 if (Q.get('room')) go('join');
 if (DEMO && Q.get('demo') === 'solo') solo();
 if (DEMO && Q.get('demo') === 'tv'){ tv(); setTimeout(()=>$('#tvStart').click(), 300); }
+</script>
+<script>
+(() => {
+  const meta = document.querySelector('meta[name="app-version"]'); if (!meta) return;
+  const cur = +meta.content || 0; let shown = false, busy = false;
+  const css = 'position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:999px;background:#fff;color:#3a2c4a;border:3px solid #3a2c4a;box-shadow:0 4px 0 #3a2c4a;font:600 15px/1.2 system-ui,sans-serif;white-space:nowrap;max-width:calc(100vw - 16px)';
+  const btn = 'border:0;border-radius:999px;padding:7px 12px;font:inherit;cursor:pointer';
+  function show(v){
+    if (shown) return; shown = true;
+    const b = document.createElement('div'); b.id = 'updBanner'; b.style.cssText = css;
+    b.innerHTML = `<span>✨ 새 버전이 있어요</span><button style="${btn};background:#ffc21a;color:#3a2c4a">새로고침</button><button aria-label="닫기" style="${btn};background:transparent;color:#3a2c4a;padding:4px 6px">✕</button>`;
+    const [go, x] = b.querySelectorAll('button');
+    go.onclick = () => { const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.toString()); };
+    x.onclick = () => b.remove();
+    document.body.appendChild(b);
+  }
+  async function check(){
+    if (shown || busy || document.hidden) return; busy = true;
+    try {
+      const u = new URL(location.pathname, location.href); u.searchParams.set('_', Date.now());
+      const t = await (await fetch(u, {cache: 'no-store'})).text();
+      const m = t.match(/<meta\s+name="app-version"\s+content="(\d+)"/);
+      if (m && +m[1] > cur) show(+m[1]);
+    } catch (e) {} finally { busy = false; }
+  }
+  setTimeout(check, 3000); setInterval(check, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 </script>
 </body>
 </html>
