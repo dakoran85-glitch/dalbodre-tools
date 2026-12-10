@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
-<meta name="app-version" content="19">
+<meta name="app-version" content="20">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -147,7 +147,7 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
     <button class="mode" data-go="tv"><b>📺 교실 TV</b><span>선생님 노트북·TV에서 열기. 방 번호와 순위판을 보여줘요.</span></button>
     <button class="mode" data-go="join"><b>📱 모둠 기기</b><span>교실 TV의 QR을 아이 폰·태블릿 카메라로 찍으면 바로 참가 화면이 열려요.</span></button>
     <button class="mode" data-go="solo"><b>🧱 TV 없이 연습</b><span>기기 한 대로 벽 15개 도전.</span></button>
-    <div class="mode"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 몇 모둠으로 볼까요?</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a></div></div>
+    <div class="mode" id="demoCard" role="button" tabindex="0" style="cursor:pointer"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 카드를 누르면 6모둠, 숫자를 누르면 그 모둠 수로 시작해요.</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a></div></div>
   </div>
   <p class="note card" style="padding:12px 16px">폰은 <b>세로</b>로 세워 두면 전신이 더 잘 잡혀요. 태블릿은 가로·세로 모두 괜찮아요. 크롬, 삼성 인터넷, 사파리에서 동작해요.<br>💛 인스타그램 <a href="https://www.instagram.com/ji_suns_ai/" target="_blank" rel="noopener">@ji_suns_ai</a> 중학교 체육 선생님이 개발하신 앱을 보고 개선판을 만든 거예요.</p>
 </div></section>
@@ -871,7 +871,7 @@ async function solo(){
     sub(''); startRound({seed:Date.now()&0xffff, diff:+(localStorage.cbm_sdiff ?? 2), gap:6, thr:+(localStorage.cbm_sthr || 70), dur:15*6, theme:Math.floor(Math.random()*THEMES.length)}, -3000);
   };
   onWall = null;
-  onEnd = () => { cancelAnimationFrame(raf); overlay(`<h2>연습 끝!</h2><p style="font-size:48px;font-weight:900;margin:10px 0">${G.passed} / 15</p><p class="note">${G.passed>=12?'벽 통과 장인!':G.passed>=7?'좋아요! 한 번 더 하면 더 잘할 수 있어요.':'처음엔 다 그래요. 천천히 자세를 맞춰 봐요.'}</p><p class="note" style="margin:10px 0 4px">다음 판 난이도</p><div class="row" id="soloDiff" style="justify-content:center;gap:6px">${[[1,'쉬움'],[2,'보통'],[3,'어려움'],[4,'최강'],[0,'섞기']].map(([v,t])=>`<button class="btn ${+(localStorage.cbm_sdiff ?? 2)===v?'':'ghost'} sm2" data-d="${v}">${t}</button>`).join('')}</div><p class="note" style="margin:10px 0 4px">통과 기준</p><div class="row" id="soloThr" style="justify-content:center;gap:6px">${[40,50,60,70,80,90].map(v=>`<button class="btn ${+(localStorage.cbm_sthr || 70)===v?'':'ghost'} sm2" data-t="${v}">${v}%</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="soloAgain">한 판 더</button><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button></div>`);
+  onEnd = () => { cancelAnimationFrame(raf); overlay(`<h2>연습 끝!</h2><p style="font-size:48px;font-weight:900;margin:10px 0">🧱 ${G.passed}개</p><p class="note">${G.passed>=12?'벽 통과 장인!':G.passed>=7?'좋아요! 한 번 더 하면 더 잘할 수 있어요.':'처음엔 다 그래요. 천천히 자세를 맞춰 봐요.'}</p><p class="note" style="margin:10px 0 4px">다음 판 난이도</p><div class="row" id="soloDiff" style="justify-content:center;gap:6px">${[[1,'쉬움'],[2,'보통'],[3,'어려움'],[4,'최강'],[0,'섞기']].map(([v,t])=>`<button class="btn ${+(localStorage.cbm_sdiff ?? 2)===v?'':'ghost'} sm2" data-d="${v}">${t}</button>`).join('')}</div><p class="note" style="margin:10px 0 4px">통과 기준</p><div class="row" id="soloThr" style="justify-content:center;gap:6px">${[40,50,60,70,80,90].map(v=>`<button class="btn ${+(localStorage.cbm_sthr || 70)===v?'':'ghost'} sm2" data-t="${v}">${v}%</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="soloAgain">한 판 더</button><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button></div>`);
     $('#soloDiff').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; localStorage.cbm_sdiff = b.dataset.d; $('#soloDiff').querySelectorAll('button').forEach(x => x.classList.toggle('ghost', x !== b)); };
     $('#soloThr').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; localStorage.cbm_sthr = b.dataset.t; $('#soloThr').querySelectorAll('button').forEach(x => x.classList.toggle('ghost', x !== b)); };
     $('#soloAgain').onclick = () => { overlay(''); G.phase='cal'; raf=requestAnimationFrame(loop); };
@@ -921,6 +921,10 @@ async function team(room, no, name){
   G.mode='team'; G.team=no; G.name=name; $('#hTeam').textContent = name;
   let N = null, conns = 0, lastSeed = null;
   const hello = () => N && N.pub('team', {t:'hi', team:no, name, ready:['wait','play','end'].includes(G.phase), phase:G.phase, walls:G.passed, last:G.lastPass, pct:G.pct});
+  const waitRoom = () => { G.phase='wait'; overlay(''); sub(''); banner('준비 완료!','var(--ok)',1200);
+    sub(`${name} 준비 완료! 선생님이 시작하면 벽이 와요 (방 ${room})`); hello(); };
+  const showTot = () => { const e = $('#myTot'); if (!e) return; const c = G.tot;
+    e.innerHTML = c && G.phase === 'end' && c[2] ? `<div><b>이번 판 ${c[3]}등</b> <span class="pt">+${c[4]}점</span></div>${c[6] ? '<div class="cheerP">🎉 우리 팀 신기록!</div> ' : ''}${c[5] ? '<div class="cheerP">📣 응원상! 지난 판보다 가장 많이 늘었어요 (+1점 포함)</div>' : ''}<div class="cumRow"><span>누적 점수<b class="pt">${c[0]}점</b></span><span>누적 개수<b>🧱 ${c[1]}개</b></span></div><small>${c[2]}판 합계</small>` : ''; };
   N = net(room, (topic, m) => {
     if (topic !== 'tv') return;
     if ((m.t === 'start' || (m.t === 'state' && m.phase === 'play')) && ['wait','play','end'].includes(G.phase) && !(G.phase==='play' && lastSeed===m.cfg.seed) && !(G.phase==='end' && lastSeed===m.cfg.seed)){
@@ -934,10 +938,6 @@ async function team(room, no, name){
   if (!(await enterGame())) return;
   G.phase = 'cal';
   afterCal = () => { waitRoom(); };
-  const waitRoom = () => { G.phase='wait'; overlay(''); sub(''); banner('준비 완료!','var(--ok)',1200);
-    sub(`${name} 준비 완료! 선생님이 시작하면 벽이 와요 (방 ${room})`); hello(); };
-  const showTot = () => { const e = $('#myTot'); if (!e) return; const c = G.tot;
-    e.innerHTML = c && G.phase === 'end' && c[2] ? `<div><b>이번 판 ${c[3]}등</b> <span class="pt">+${c[4]}점</span></div>${c[6] ? '<div class="cheerP">🎉 우리 팀 신기록!</div> ' : ''}${c[5] ? '<div class="cheerP">📣 응원상! 지난 판보다 가장 많이 늘었어요 (+1점 포함)</div>' : ''}<div class="cumRow"><span>누적 점수<b class="pt">${c[0]}점</b></span><span>누적 개수<b>🧱 ${c[1]}개</b></span></div><small>${c[2]}판 합계</small>` : ''; };
   onWall = ok => { N.pub('team', {t:'wall', team:no, name, ok, idx:G.idx, walls:G.passed, last:G.lastPass}); };
   onEnd = () => { N.pub('team', {t:'end', team:no, name, walls:G.passed, last:G.lastPass}); sub(''); $('#banner').style.opacity = 0;
     overlay(`<h2>${esc2(name)} 끝!</h2><p style="font-size:52px;font-weight:900;margin:10px 0">🧱 ${G.passed}개</p><div id="myTot" class="myTot"></div><p class="note">TV에서 전체 순위를 확인해요. 선생님이 한 판 더를 누르면 바로 다시 시작돼요.</p><button class="btn ghost" onclick="location.href=location.pathname">처음으로</button>`); };
@@ -999,7 +999,7 @@ function tv(){
   const N = net(room, (topic, m) => {
     if (topic !== 'team' || !m.team) return;
     let t = teams.get(m.team);
-    if (!t || t.demo){ t = {team:m.team, walls:0, last:0, pct:0, passIdx:-1}; teams.set(m.team, t); lanes = lanes.filter(l => !(l.demo && l.team === m.team)); }
+    if (!t || t.demo){ if (t && t.demo) tot.delete(m.team); t = {team:m.team, walls:0, last:0, pct:0, passIdx:-1}; teams.set(m.team, t); lanes = lanes.filter(l => !(l.demo && l.team === m.team)); }
     Object.assign(t, {name:m.name || m.team+'모둠', seen:Date.now()});
     if (phase === 'play' || phase === 'finish' || phase === 'end'){
       if (m.t === 'pg' || m.t === 'wall' || m.t === 'end'){ t.walls = m.walls; t.last = m.last; }
@@ -1222,6 +1222,8 @@ function go(id){
 }
 if (Q.get('room')) go('join');
 if (DEMO && Q.get('demo') === 'solo') solo();
+// 데모 카드 아무 데나 눌러도 시작 (숫자 버튼은 그 모둠 수로)
+$('#demoCard').addEventListener('click', e => { if (e.target.closest('a')) return; location.href = location.pathname + '?demo=tv&n=6'; });
 if (DEMO && Q.get('demo') === 'tv'){ tv(); setTimeout(()=>$('#tvStart').click(), 300); }
 </script>
 <script>
