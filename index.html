@@ -192,6 +192,7 @@ input[type=range],input[type=checkbox]{accent-color:#a68ee6}
   <div class="f"><label>양면 인쇄</label><label><input type="checkbox" id="oEven"> 전체 쪽수가 홀수면 끝에 빈 쪽 넣기</label></div>
   <div class="f"><label>사진 쪽 크기</label><select class="sel" id="oFit"><option value="a4">A4에 맞추기</option><option value="orig">사진 크기 그대로</option></select></div>
   <div class="f"><label>파일 이름</label><input class="inp" id="oName" style="flex:1"><span class="lbl">.pdf</span></div>
+  <p class="note" style="margin:12px 0 0;text-align:center;font-weight:700;color:#3a2c4a">💡 원본 그대로가 기본 설정이에요. 바꿀 내용이 없으면 바로 <b>저장</b> 버튼을 누르세요!</p>
   <div class="acts2"><button class="btn" data-close>취소</button><button class="btn pri" id="oGo">저장</button></div>
 </div></div>
 
@@ -1947,6 +1948,7 @@ async function nup(bytes,n){
 $('#bSave').onclick=()=>{
   $('#oRange').value=sel.size?'sel':'all';
   $('#oName').value=outBase()+'_편집';
+  document.querySelector('[data-spre="orig"]').click();
   openModal('#dSave');
 };
 $('#oGo').onclick=async()=>{
