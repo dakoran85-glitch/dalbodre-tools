@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
-<meta name="app-version" content="23">
+<meta name="app-version" content="24">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -219,6 +219,8 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
       </div>
       <div class="row" id="tvAgainBox" hidden style="margin-top:16px"><button class="btn" id="tvAgain">한 판 더</button><button class="btn ghost" id="tvStop">그만하기</button></div>
       <div class="row" style="margin-top:14px"><b class="fun" style="font-size:18px">배경음악</b><span class="bgmCtl"><button class="sm bgmBtn">🎵 음악 켬</button><input type="range" class="bgmVol" min="0" max="100" step="5" title="음량"></span></div>
+      <div class="row" style="margin-top:8px;gap:6px;flex-wrap:nowrap"><input id="bgmUrl" placeholder="유튜브 링크를 붙여 넣어요" style="flex:1;min-width:0;padding:10px;border-radius:14px;border:3px solid var(--ink);font-size:15px"><button class="sm" id="bgmSet">바꾸기</button><button class="sm" id="bgmDef">기본곡</button></div>
+      <p class="note" id="bgmMsg" style="margin:4px 0 0">수업에 써도 되는 음악인지 확인하고 넣어 주세요. 퍼가기가 막힌 영상은 재생되지 않아요.</p>
       <p class="note" style="margin-top:10px">모둠마다 기기 한 대. 한 명씩 돌아가며 벽을 통과해요. 모든 모둠에 같은 벽이 같은 순간에 와요. 깬 벽 수가 같으면 마지막 벽을 먼저 깬 모둠이 이겨요.</p>
       <div class="feed" id="tvFeed"></div>
     </div>
@@ -957,7 +959,24 @@ async function team(room, no, name){
 }
 
 /* ============ 배경음악 (유튜브 플레이어) ============ */
-const BGM_ID = 'Oj6J5IvQ5nE';
+const BGM_DEF = 'Oj6J5IvQ5nE';
+let BGM_ID = localStorage.getItem('cbm_bgmid') || BGM_DEF;
+// 유튜브 주소에서 영상 ID 뽑기 (watch?v=, youtu.be/, shorts/, embed/, live/ 또는 ID만)
+function ytId(u){
+  u = String(u || '').trim(); if (/^[\w-]{11}$/.test(u)) return u;
+  try { const x = new URL(u.startsWith('http') ? u : 'https://' + u);
+    if (!/youtu/.test(x.hostname)) return null;
+    if (x.searchParams.get('v')) return x.searchParams.get('v').slice(0,11);
+    const m = x.pathname.match(/(?:\/(?:shorts|embed|live|v)\/|^\/)([\w-]{11})/); if (m) return m[1];
+  } catch(e){}
+  return null;
+}
+function bgmChange(id){
+  BGM_ID = id; localStorage.setItem('cbm_bgmid', id);
+  const box = $('#bgmUrl'); if (box) box.value = id === BGM_DEF ? '' : 'https://youtu.be/' + id;
+  document.querySelectorAll('.bgmBtn').forEach(b => b.textContent = bgmOn ? '🎵 음악 켬' : '🔇 음악 끔');
+  if (yt){ try { yt.loadPlaylist({playlist:[id]}); yt.setLoop(true); if (!bgmOn) setTimeout(() => yt.pauseVideo(), 300); } catch(e){} }
+}
 let yt = null, ytReady = null, bgmOn = localStorage.getItem('cbm_bgm') !== '0', bgmVol = +(localStorage.getItem('cbm_vol') ?? 40);
 function loadYT(){
   if (ytReady) return ytReady;
@@ -968,7 +987,7 @@ function loadYT(){
     yt = new YT.Player('bgm', { width:200, height:112, videoId:BGM_ID,
       playerVars:{ autoplay:1, loop:1, playlist:BGM_ID, controls:0, playsinline:1, rel:0, modestbranding:1 },
       events:{ onReady: e => { e.target.setVolume(bgmVol); res(); },
-               onError: () => { document.querySelectorAll('.bgmBtn').forEach(b => b.textContent = '⚠️ 음악 재생 불가'); } } });
+               onError: () => { document.querySelectorAll('.bgmBtn').forEach(b => b.textContent = '⚠️ 음악 재생 불가'); const m = $('#bgmMsg'); if (m) m.textContent = '⚠️ 이 영상은 재생할 수 없어요(퍼가기 막힘이나 비공개). 다른 링크를 넣거나 기본곡을 눌러 주세요.'; } } });
   }));
   return ytReady;
 }
@@ -990,6 +1009,11 @@ document.querySelectorAll('.bgmVol').forEach(r => r.oninput = () => {
   try { if (yt){ yt.setVolume(bgmVol); bgmVol ? yt.unMute() : yt.mute(); } } catch(e){}
 });
 bgmSync();
+if (BGM_ID !== BGM_DEF) $('#bgmUrl').value = 'https://youtu.be/' + BGM_ID;
+$('#bgmSet').onclick = () => { const id = ytId($('#bgmUrl').value); const m = $('#bgmMsg');
+  if (!id){ m.textContent = '⚠️ 유튜브 영상 주소를 알아보지 못했어요. 영상 페이지의 주소를 그대로 붙여 넣어 주세요.'; return; }
+  bgmChange(id); m.textContent = '✅ 음악을 바꿨어요. 게임을 시작하면 이 곡이 나와요.'; };
+$('#bgmDef').onclick = () => { bgmChange(BGM_DEF); $('#bgmMsg').textContent = '✅ 기본곡으로 돌아왔어요.'; };
 // 자동 재생이 막혔을 때(데모 등): 화면을 처음 누르면 음악 시작
 document.addEventListener('pointerdown', e => { if (bgmOn && !$('#tvGame').hidden && !e.target.closest('.bgmCtl')){ try { if (!yt || yt.getPlayerState?.() !== 1) bgmPlay(); } catch(_){} } });
 
