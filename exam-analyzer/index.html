@@ -151,7 +151,7 @@ table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3
 <li>구성: <b>표지 → 빈 뒷면 → 학습 쪽 → (쪽수가 홀수면 빈 쪽)</b>. 학생마다 쪽수가 짝수라서 <b>양면 인쇄</b>하면 모두 홀수 쪽에서 시작해요. 인쇄 후 학생별로 나누기 쉬워요.</li>
 <li>문제 본문과 학생이 고른 답은 <b>넣지 않아요</b>. 문항 번호와 핵심 개념만 있어서 학생이 집에 가져가도 시험 문제가 노출되지 않아요.</li>
 <li>인쇄 창에서 <b>용지 A4, 여백 없음(또는 기본), 배율 100%, 양면 인쇄(긴 가장자리)</b>로 설정하세요. 머리글·바닥글 옵션은 끄는 것이 깔끔해요.</li>
-<li>학습 쪽 아래의 서명칸 5개는 가정에서 읽은 날 확인하는 용도예요.</li>
+<li>학습 쪽 아래의 서명칸 5개는 가정에서 읽은 날 확인하는 용도예요.</li><li><b>두 가지 방식</b>: A는 이 도구가 만든 학습지를 바로 인쇄, B는 원하는 디자인·형식(한글, PPT 등)으로 내 AI에게 만들게 하는 요청문과 데이터 파일을 받는 방식이에요.</li>
 <li>먼저 [이 학생만 인쇄]로 한 장 뽑아 보고, 괜찮으면 [전체 인쇄]를 누르세요.</li></ul></details>
 <details class="help"><summary>[8 성적표] 석차를 보여 줘도 될까?</summary><ul><li>석차는 기본으로 꺼져 있어요. 학교 방침에 맞게 켜고 끄세요.</li><li>학부모 확인란에 서명을 받아 오도록 안내 문구를 고칠 수 있어요.</li></ul></details></div>
 
@@ -197,7 +197,14 @@ table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3
 <section class="panel" id="p-card"><div class="card"><div class="row"><h2 class="grow">재지도 카드(학급 단위)</h2><label class="f">과목<select id="cdSub"></select></label><button class="btn" id="cdPrint" style="margin-top:20px">인쇄</button><button class="btn" id="cdCopy" style="margin-top:20px">글로 복사</button></div>
 <p class="note">교사용 카드예요. 지도 방법은 가볍게 제안만 하고, 실제 지도는 선생님이 정해요. 대상 학생은 단원 문항 절반 이상을 틀린 번호예요.</p><div id="cdBody"></div></div></section>
 
-<section class="panel" id="p-ws"><div class="card"><h2>학생별 학습지</h2><div class="help" style="background:#eef7ff;border-color:#c9e1f7"><b>학습지에 들어갈 "복습 설명"은 AI가 써야 해요.</b> 이 도구는 틀린 문항을 학생별로 묶고 인쇄 모양을 만들지만, 개념을 풀어 쓰는 글은 정답표에 적어 둔 만큼만 들어가요. 그래서 아래 순서로 AI에게 설명을 쓰게 한 뒤 파일로 올리면, 학습지에 개념 설명이 자동으로 채워져요.
+<section class="panel" id="p-ws"><div class="card"><h2>학생별 학습지</h2><div class="row" id="wsModeRow" style="margin:6px 0 10px"><label class="btn" style="cursor:pointer"><input type="radio" name="wsMode" value="tool" checked> A. 이 도구가 만든 학습지로 바로 인쇄</label><label class="btn" style="cursor:pointer"><input type="radio" name="wsMode" value="ai"> B. 내 AI(웍스 등)에게 원하는 디자인으로 만들게 하기</label></div>
+<div id="wsAiBox" style="display:none"><div class="help"><b>B 방식</b>: 학습지 디자인과 형식(한글, PPT, PDF, 웹페이지 등)을 내 AI에게 맡겨요. 이 도구는 <b>분석 결과를 담은 요청문</b>과 <b>학생별 데이터 파일</b>만 만들어 줘요. 요청문을 AI에게 주고, 필요하면 데이터 파일도 함께 올리세요.</div>
+<div class="row top"><label class="f">만들 형식<select id="aiFmt"><option>한글(HWPX)</option><option>PowerPoint(PPTX)</option><option>PDF</option><option>워드(DOCX)</option><option>웹페이지(HTML)</option><option>AI가 알아서</option></select></label>
+<label class="f grow">원하는 분위기·디자인<input type="text" id="aiMood" placeholder="예: 파스텔 톤, 귀여운 손글씨, 깔끔한 표 중심"></label></div>
+<div class="row" style="margin-top:6px"><label class="btn" style="cursor:pointer"><input type="checkbox" id="aiInline" checked> 학생별 틀린 문항을 요청문 안에 포함(학급이 작을 때)</label></div>
+<div class="row" style="margin-top:8px"><button class="btn p" id="aiDesignCopy">AI 학습지 요청문 복사</button><button class="btn" id="aiDataCsv">학생별 데이터 파일(CSV) 내려받기</button></div>
+<p class="note">데이터에는 학생 번호, 과목, 단원, 문항 번호, 핵심 개념, (입력해 둔) 복습 설명이 들어가요. 학생 이름과 시험 문제 본문은 들어가지 않아요. 학생이 많아 요청문이 너무 길면 "요청문 안에 포함"을 끄고 CSV 파일을 함께 올리세요.</p></div>
+<div class="help" style="background:#eef7ff;border-color:#c9e1f7"><b>학습지에 들어갈 "복습 설명"은 AI가 써야 해요.</b> 이 도구는 틀린 문항을 학생별로 묶고 인쇄 모양을 만들지만, 개념을 풀어 쓰는 글은 정답표에 적어 둔 만큼만 들어가요. 그래서 아래 순서로 AI에게 설명을 쓰게 한 뒤 파일로 올리면, 학습지에 개념 설명이 자동으로 채워져요.
 <ol><li><b>① 복습 설명 요청문 복사</b> → 웍스 같은 AI에게 붙여 넣고, <b>시험지(문항 내용)</b>도 함께 보여 주세요. 요청문에는 지금 분석에서 틀린 문항이 있는 과목·단원·문항 번호가 들어 있어요.</li><li>AI가 만든 "복습" 줄(CSV)을 받아서</li><li><b>② 올리기</b>(파일 또는 붙여 넣기) → 읽은 결과 확인 → <b>학습지에 반영</b>. 아래 미리보기에서 바로 확인할 수 있어요.</li></ol>
 <span class="note">AI가 쓴 설명은 교과 내용이 틀릴 수 있으니, 인쇄하기 전에 선생님이 꼭 읽어 보세요. 문제 본문과 정답은 학습지에 넣지 않도록 요청문에 적혀 있어요.</span></div>
 <div class="card" style="box-shadow:none"><h3>학습지 내용 채우기</h3><div class="row"><button class="btn p" id="rvPrompt">① 복습 설명 요청문 복사</button><button class="btn" id="rvPick">② 파일 올리기</button></div>
@@ -540,6 +547,39 @@ function showReview(text){const R=$('#rvPrev');R.innerHTML='';const {out,warn}=p
    h('button',{class:'btn p',onclick:()=>{pendingRv.forEach(x=>{const s=S.subs.find(z=>z.name===x.sub);if(!s)return;const it=s.items[x.no-1];if(!it)return;if(x.concept&&!it.concept)it.concept=x.concept;it.memo=x.memo});save();pendingRv=null;R.innerHTML='';renderAll();toast('학습지에 반영했어요. 아래 미리보기를 확인해 보세요')}},'학습지에 반영'))}
 $('#rvPick').onclick=async()=>{const f=await pickFile('.csv,.txt,.tsv');if(!f)return;showReview(await readFileText(f))};
 $('#rvRead').onclick=()=>{const v=$('#rvPaste').value;if(!v.trim()){toast('붙여 넣을 글이 없어요');return}showReview(v)};
+
+
+/* ===== 학습지 방식 선택(A 도구 / B 내 AI) ===== */
+function wsDesignData(){const A=analysisSubs();const dict=[],stu=new Map(),csv=[];
+  A.forEach(s=>{const c=compute(s);s.items.forEach((it,i)=>{if(it.key&&c.st[i].c<c.n)dict.push(`${s.name} | ${it.no}번 | ${it.unit||'[단원]'} | ${it.concept||'[시험지에서 확인]'} | ${it.memo||'[AI가 작성]'}`)});
+    c.rows.forEach(r=>{const w=s.items.map((_,i)=>i).filter(i=>s.items[i].key&&!r.ok[i]);if(!stu.has(r.no))stu.set(r.no,[]);stu.get(r.no).push({s:s.name,w});w.forEach(i=>csv.push([r.no,s.name,s.items[i].unit,s.items[i].no,s.items[i].concept,s.items[i].memo]))})});
+  const lines=[...stu.entries()].sort((a,b)=>a[0]-b[0]).map(([no,arr])=>{const parts=arr.map(x=>x.w.length?`${x.s} ${x.w.map(i=>S.subs.find(z=>z.name===x.s).items[i].no).join(',')}번`:`${x.s} 모두 맞힘`);return`${no}번: ${parts.join(' / ')}`});
+  return{dict,lines,csv,n:stu.size}}
+$('#aiDesignCopy').onclick=()=>{const d=wsDesignData();if(!d.n){toast('먼저 정답과 학생 답안을 넣어 주세요');return}const fmt=$('#aiFmt').value,mood=$('#aiMood').value.trim();
+  copyText(`초등 6학년 학력평가 후 학생마다 나눠 줄 "복습 학습지"를 만들어 주세요.
+
+[만들 것]
+- 형식: ${fmt}${mood?'\n- 분위기·디자인: '+mood:''}
+- 제목: ${$('#wsTitle').value||'성장을 위한 나만의 꼼꼼 학습 리스트'} / 부제: ${$('#wsSub').value||''}
+- 학생 ${d.n}명 각각 한 묶음. 학생 이름 대신 번호만 씁니다.
+
+[구성 규칙]
+1. 맨 앞 표지(제목, 번호 적는 칸) → 빈 뒷면 → 학습 쪽 → 필요하면 빈 쪽 순서로, 학생 한 명의 총 쪽수는 짝수로 맞춰 주세요(양면 인쇄 시 학생마다 홀수 쪽에서 시작).
+2. 학습 쪽은 틀린 문항을 과목·단원별로 묶어, 문항 번호와 핵심 개념, 쉬운 복습 설명(2~3문장, 6학년 눈높이, 필요하면 쉬운 예 하나)을 넣어 주세요. 칸마다 "내 말로 다시 정리해 보기" 줄을 두세요.
+3. 학습 쪽마다 아래에 "읽은 날 서명" 칸을 5개 넣어 주세요.
+4. 모두 맞힌 과목이나 학생에게는 칭찬 문구를 넣어 주세요.
+5. 시험 문제 본문, 보기, 정답, 학생이 고른 답은 절대 넣지 마세요. 학생이 집에 가져가는 자료예요.
+6. 복습 설명은 교과서 개념에 맞게 쓰고, 확실하지 않으면 지어내지 말고 [확인 필요]로 표시해 주세요.
+7. 어려운 말은 쓰지 말고, 틀린 것을 탓하는 표현 없이 "다시 확인해 보자"는 말투로 써 주세요.
+
+[문항 사전: 과목 | 문항 | 단원 | 핵심 개념 | 복습 설명]
+${d.dict.join('\n')}
+
+${$('#aiInline').checked?'[학생별 틀린 문항]\n'+d.lines.join('\n'):'[학생별 틀린 문항은 함께 올린 CSV 파일(번호, 과목, 단원, 문항번호, 핵심개념, 복습설명)을 보세요]'}
+`,'AI 학습지 요청문을 복사했어요')};
+$('#aiDataCsv').onclick=()=>{const d=wsDesignData();if(!d.n){toast('먼저 정답과 학생 답안을 넣어 주세요');return}downloadCSV('학생별_복습_데이터.csv',[['번호','과목','단원','문항번호','핵심개념','복습설명'],...d.csv])};
+function setWsMode(m){S.wsMode=m;save();const card=$('#p-ws .card');[...card.children].forEach((c,i)=>{if(i<3)return;c.style.display=m==='ai'?'none':''});$('#wsAiBox').style.display=m==='ai'?'':'none';$$('input[name=wsMode]').forEach(r=>r.checked=r.value===m)}
+$$('input[name=wsMode]').forEach(r=>r.onchange=()=>setWsMode(r.value));setWsMode(S.wsMode||'tool');
 
 /* ===== 예시 ===== */
 $('#loadSample').onclick=()=>{if(S.subs.length&&!confirm('지금 자료를 예시 데이터로 바꿀까요?'))return;let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
