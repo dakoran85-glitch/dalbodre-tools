@@ -80,7 +80,7 @@ table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3
 .pg h1{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400;font-size:30pt;text-align:center;margin:60mm 0 8mm;line-height:1.35}
 .pg .sub{text-align:center;font-size:15pt;color:#555}
 .pg .no{margin:22mm auto 0;width:70mm;border:2px solid #2b2f45;border-radius:10px;padding:8mm;text-align:center;font-size:20pt}
-.pg .blk{border:1.5px solid #bdb2a5;border-radius:10px;padding:5mm 6mm;margin-bottom:5mm;height:50mm;overflow:hidden}
+.pg .blk{border:1.5px solid #bdb2a5;border-radius:10px;padding:5mm 6mm;margin-bottom:5mm;overflow:hidden}.pg .blk .it{font-size:11.5pt;line-height:1.55;margin:1.5mm 0}.pg .blk .it .cp{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400}.pg .blk .it .mm{color:#3a3f57;margin:.5mm 0 0 2mm}.pg .blk .mine{font-size:10.5pt;color:#777;margin-top:3mm}
 .pg .blk .hd{display:flex;justify-content:space-between;font-size:13pt;margin-bottom:2mm}
 .pg .blk .hd b{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400;font-size:14.5pt}
 .pg .blk .cn{font-size:11.5pt;line-height:1.5;min-height:12mm}
@@ -197,7 +197,13 @@ table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3
 <section class="panel" id="p-card"><div class="card"><div class="row"><h2 class="grow">재지도 카드(학급 단위)</h2><label class="f">과목<select id="cdSub"></select></label><button class="btn" id="cdPrint" style="margin-top:20px">인쇄</button><button class="btn" id="cdCopy" style="margin-top:20px">글로 복사</button></div>
 <p class="note">교사용 카드예요. 지도 방법은 가볍게 제안만 하고, 실제 지도는 선생님이 정해요. 대상 학생은 단원 문항 절반 이상을 틀린 번호예요.</p><div id="cdBody"></div></div></section>
 
-<section class="panel" id="p-ws"><div class="card"><h2>학생별 학습지</h2>
+<section class="panel" id="p-ws"><div class="card"><h2>학생별 학습지</h2><div class="help" style="background:#eef7ff;border-color:#c9e1f7"><b>학습지에 들어갈 "복습 설명"은 AI가 써야 해요.</b> 이 도구는 틀린 문항을 학생별로 묶고 인쇄 모양을 만들지만, 개념을 풀어 쓰는 글은 정답표에 적어 둔 만큼만 들어가요. 그래서 아래 순서로 AI에게 설명을 쓰게 한 뒤 파일로 올리면, 학습지에 개념 설명이 자동으로 채워져요.
+<ol><li><b>① 복습 설명 요청문 복사</b> → 웍스 같은 AI에게 붙여 넣고, <b>시험지(문항 내용)</b>도 함께 보여 주세요. 요청문에는 지금 분석에서 틀린 문항이 있는 과목·단원·문항 번호가 들어 있어요.</li><li>AI가 만든 "복습" 줄(CSV)을 받아서</li><li><b>② 올리기</b>(파일 또는 붙여 넣기) → 읽은 결과 확인 → <b>학습지에 반영</b>. 아래 미리보기에서 바로 확인할 수 있어요.</li></ol>
+<span class="note">AI가 쓴 설명은 교과 내용이 틀릴 수 있으니, 인쇄하기 전에 선생님이 꼭 읽어 보세요. 문제 본문과 정답은 학습지에 넣지 않도록 요청문에 적혀 있어요.</span></div>
+<div class="card" style="box-shadow:none"><h3>학습지 내용 채우기</h3><div class="row"><button class="btn p" id="rvPrompt">① 복습 설명 요청문 복사</button><button class="btn" id="rvPick">② 파일 올리기</button></div>
+<textarea id="rvPaste" rows="4" style="margin-top:8px" placeholder="파일 대신 AI가 준 글(복습,사회,12,핵심 개념,설명 …)을 붙여 넣고 [읽기]를 눌러도 돼요"></textarea>
+<div class="row" style="margin-top:6px"><button class="btn" id="rvRead">붙여 넣은 글 읽기</button></div><div id="rvPrev"></div></div>
+
 <p class="note">구성: 표지 → 뒷면 빈 쪽 → 학습 쪽 → (쪽수가 홀수면 빈 쪽 추가). 양면 인쇄하면 학생마다 홀수 쪽에서 시작해요. 문제 본문이나 학생이 고른 답은 넣지 않고 <b>문항 번호와 핵심 개념</b>만 담아요. 학습 쪽 아래에는 읽은 날 서명칸 5개가 있어요.</p>
 <div class="row top"><label class="f grow">표지 제목<input type="text" id="wsTitle" value="성장을 위한 나만의 꼼꼼 학습 리스트"></label><label class="f">표지 부제<input type="text" id="wsSub" value="6학년 학력평가 다시 보기"></label></div>
 <div class="row" style="margin-top:6px"><label class="btn"><input type="checkbox" id="wsCredit" checked> 쪽 아래에 "달보드레쌤 제작" 표시</label><label class="btn"><input type="checkbox" id="wsPerf" checked> 모두 맞힌 과목은 칭찬 문구</label>
@@ -242,6 +248,48 @@ function footer(){return h('p',{class:'foot'},'달보드레쌤 제작 · 비상�
 function shuffle(a){a=a.slice();const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function randInt(n){const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n}
 
+/* ===== 글 직접 고치기(GitHub 토큰 방식) ===== */
+function siteEditor(appId){
+  const SEL='h1,h2,h3,p,li,summary,.box,.stepcard p';const BAD='button,input,select,textarea,a,table,dialog,[contenteditable]';
+  let els=$$(SEL).filter(e=>!e.id&&e.textContent.trim()&&!e.querySelector(BAD)&&!e.closest('dialog,#siteEdBar'));
+  els=els.filter(e=>!els.some(o=>o!==e&&o.contains(e)));
+  const clean=html=>{const d=document.createElement('div');d.innerHTML=html;const ok=new Set(['B','I','U','BR','STRONG','EM']);(function w(n){Array.from(n.childNodes).forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...Array.from(c.childNodes));return}Array.from(c.attributes).forEach(a=>c.removeAttribute(a.name));w(c)}else if(c.nodeType!==3)c.remove()})})(d);
+    // 위 replaceWith 뒤 남은 자식도 다시 훑기
+    (function w2(n){Array.from(n.childNodes).forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...Array.from(c.childNodes));w2(n);return}w2(c)}})})(d);return d.innerHTML};
+  const orig=els.map(e=>e.innerHTML);
+  fetch(new URL('../site-config.json',location.href).href+'?t='+Date.now()).then(r=>r.ok?r.json():null).then(cfg=>{if(!cfg||!cfg[appId])return;Object.entries(cfg[appId]).forEach(([k,v])=>{const e=els[+k];if(e&&orig[+k]!==undefined)e.innerHTML=clean(v)})}).catch(()=>{});
+  const TK='siteEditor.token';let editing=false;
+  const gear=h('button',{id:'siteEdGear',title:'이 페이지의 글 고치기(관리자)',style:'position:fixed;left:10px;bottom:10px;z-index:40;border:0;background:#fff;border-radius:50%;width:34px;height:34px;opacity:.35;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)'},'✎');
+  document.body.append(gear);
+  const bar=h('div',{id:'siteEdBar',style:'display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:#2b2f45;color:#fff;padding:8px 14px;align-items:center;gap:8px;flex-wrap:wrap'});
+  document.body.append(bar);
+  function origin(){const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';const r=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:o,repo:r}}
+  const b64=s=>btoa(unescape(encodeURIComponent(s)));const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+  function setEdit(on){editing=on;els.forEach(e=>{if(on){e.setAttribute('contenteditable','true');e.style.outline='2px dashed #f2b36b';e.style.outlineOffset='2px'}else{e.removeAttribute('contenteditable');e.style.outline='';e.style.outlineOffset=''}});bar.style.display=on?'flex':'none';gear.style.display=on?'none':''}
+  document.addEventListener('click',ev=>{if(!editing)return;const a=ev.target.closest('a');if(a)ev.preventDefault();const s=ev.target.closest('summary');if(s)ev.preventDefault()},true);
+  document.addEventListener('keydown',ev=>{if(editing&&ev.target.closest&&ev.target.closest('summary')&&ev.key===' ')ev.stopPropagation()},true);
+  function drawBar(){bar.innerHTML='';const msg=h('span',{style:'flex:1 1 240px;font-size:14px'},'편집 중: 점선 글을 눌러 고친 뒤 [저장]을 누르세요. (굵게는 Ctrl+B)');
+    const mk=(t,f,bg)=>h('button',{style:`border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;background:${bg||'#fff'}`,onclick:f},t);
+    bar.append(msg,mk('저장',save,'#cdeede'),mk('이 페이지를 기본 문구로 되돌리기',reset,'#fcd9e4'),mk('취소',()=>{els.forEach((e,i)=>e.innerHTML=curSaved[i]);setEdit(false)}))}
+  let curSaved=[];
+  function snapshot(){curSaved=els.map(e=>e.innerHTML)}
+  async function api(path,opt){const t=localStorage.getItem(TK);const {owner,repo}=origin();const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/${path}`,Object.assign({headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}},opt));return r}
+  async function commit(mut,msg){let sha,cfg={};const g=await api('contents/site-config.json');if(g.status===200){const j=await g.json();sha=j.sha;try{cfg=JSON.parse(unb64(j.content))}catch(e){cfg={}}}else if(g.status!==404){throw new Error(g.status===401||g.status===403?'토큰 권한이 없어요(Contents 읽기·쓰기 권한이 필요해요).':'GitHub 응답 오류 '+g.status)}
+    mut(cfg);const body={message:msg,content:b64(JSON.stringify(cfg,null,1))};if(sha)body.sha=sha;const p=await api('contents/site-config.json',{method:'PUT',body:JSON.stringify(body)});if(!p.ok)throw new Error(p.status===401||p.status===403?'토큰 권한이 없어요(Contents 읽기·쓰기 권한이 필요해요).':p.status===404?'저장소를 찾지 못했어요. 토큰이 이 저장소에 허용됐는지 확인하세요.':'저장 실패 '+p.status)}
+  async function save(){const ch={};els.forEach((e,i)=>{const v=clean(e.innerHTML);if(v!==clean(orig[i]))ch[i]=v});try{await commit(cfg=>{if(Object.keys(ch).length)cfg[appId]=ch;else delete cfg[appId]},`문구 수정: ${appId}`);snapshot();setEdit(false);toast('저장했어요. 1~2분 뒤 모든 방문자에게 반영돼요')}catch(e){alert('저장하지 못했어요: '+e.message)}}
+  async function reset(){if(!confirm('이 페이지의 고친 문구를 모두 기본으로 되돌릴까요?'))return;try{await commit(cfg=>{delete cfg[appId]},`문구 되돌리기: ${appId}`);els.forEach((e,i)=>e.innerHTML=orig[i]);snapshot();setEdit(false);toast('기본 문구로 되돌렸어요')}catch(e){alert('되돌리지 못했어요: '+e.message)}}
+  const dlg=h('dialog',{id:'siteEdDlg'});document.body.append(dlg);
+  gear.onclick=()=>{const has=!!localStorage.getItem(TK);const o=origin();dlg.innerHTML='';
+    dlg.append(h('h2',null,'이 페이지의 글 고치기'),h('p',{class:'note'},'GitHub는 로그인 상태를 이 페이지에 알려 주지 않아요. 대신 본인만 아는 "접근 토큰"을 이 브라우저에 한 번 넣어 두면, 점선으로 표시되는 글을 직접 고치고 저장할 수 있어요. 저장하면 저장소의 site-config.json에 기록돼 모든 방문자에게 보여요.'));
+    if(!has){const inp=h('input',{type:'password',placeholder:'github_pat_… 토큰 붙여 넣기',autocomplete:'off'});
+      dlg.append(h('div',{class:'box info'},h('b',null,'토큰 만드는 법'),h('ol',{style:'margin:4px 0 0 18px;padding:0'},h('li',null,'GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token'),h('li',null,`Repository access: Only select repositories → ${o.repo||'이 저장소'} 하나만`),h('li',null,'Permissions → Repository permissions → Contents: Read and write'),h('li',null,'만료일은 짧게(예: 30일). 만든 토큰을 아래에 붙여 넣기'))),inp,h('p',{class:'note',style:'margin-top:6px'},'토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지지 않아요(GitHub 저장 요청 제외). 공용 컴퓨터에서는 쓰지 마세요.'),
+        h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn p',onclick:()=>{if(!inp.value.trim())return;localStorage.setItem(TK,inp.value.trim());dlg.close();toast('토큰을 저장했어요. ✎ 를 다시 눌러 주세요')}},'토큰 저장'),h('button',{class:'btn',onclick:()=>dlg.close()},'닫기')))}
+    else dlg.append(h('div',{class:'row'},h('button',{class:'btn p',onclick:()=>{dlg.close();snapshot();drawBar();setEdit(true)}},'편집 시작'),h('button',{class:'btn d',onclick:()=>{localStorage.removeItem(TK);dlg.close();toast('토큰을 지웠어요')}},'토큰 지우기'),h('button',{class:'btn',onclick:()=>dlg.close()},'닫기')));
+    dlg.showModal()};
+  snapshot();
+}
+
+siteEditor("exam-analyzer");
 const KEY='exam.v1';
 let S=store.get(KEY,null)||{name:'',thr:70,subs:[],cur:0,wsTitle:'',wsSub:''};
 const save=()=>store.set(KEY,S);const go=setupTabs(document);const goId=id=>go($$('.tabs button').findIndex(b=>b.dataset.id===id));
@@ -339,15 +387,18 @@ function studentPages(no){
   const A=analysisSubs();const blocks=[];let perfect=[];
   A.forEach(s=>{const c=compute(s);const r=c.rows.find(x=>x.no===no);if(!r)return;const wrongIdx=s.items.map((_,i)=>i).filter(i=>s.items[i].key&&!r.ok[i]);if(!wrongIdx.length){perfect.push(s.name);return}
     const m=new Map();wrongIdx.forEach(i=>{const u=s.items[i].unit||'(단원)';if(!m.has(u))m.set(u,[]);m.get(u).push(i)});
-    m.forEach((idx,u)=>blocks.push({sub:s.name,u,nos:idx.map(i=>s.items[i].no),concepts:[...new Set(idx.map(i=>s.items[i].concept).filter(Boolean))],memos:[...new Set(idx.map(i=>s.items[i].memo).filter(Boolean))]}))});
+    m.forEach((idx,u)=>blocks.push({sub:s.name,u,nos:idx.map(i=>s.items[i].no),its:idx.map(i=>({no:s.items[i].no,concept:s.items[i].concept,memo:s.items[i].memo}))}))});
   const credit=$('#wsCredit').checked?'<span class="cr">달보드레쌤 제작</span>':'';
   const foot=`<div class="foot2">읽은 날 서명 ${'<span class="sg"></span>'.repeat(5)}${credit}</div>`;
   const pages=[];
   pages.push(`<div class="pg"><h1>${esc($('#wsTitle').value)}</h1><div class="sub">${esc($('#wsSub').value)}</div><div class="no">번호 ${no}</div></div>`);
   pages.push('<div class="pg"></div>');
-  const blkHtml=b=>`<div class="blk"><div class="hd"><b>${esc(b.sub)} · ${esc(b.u)}</b><span>다시 볼 문항 ${b.nos.map(n=>n+'번').join(', ')}</span></div><div class="cn">${b.concepts.length?'<b>핵심 개념</b> '+esc(b.concepts.join(' / ')):'<span style="color:#999">핵심 개념을 교과서에서 찾아 적어 보세요.</span>'}${b.memos.length?'<br>'+esc(b.memos.join(' '))+'':''}</div><div class="ln"></div><div class="ln"></div></div>`;
+  const groups=b=>{const m=new Map();b.its.forEach(x=>{const k=(x.concept||'')+'||'+(x.memo||'');if(!m.has(k))m.set(k,{nos:[],concept:x.concept,memo:x.memo});m.get(k).nos.push(x.no)});return[...m.values()]};
+  const blkHtml=b=>`<div class="blk"><div class="hd"><b>${esc(b.sub)} · ${esc(b.u)}</b><span>다시 볼 문항 ${b.nos.map(n=>n+'번').join(', ')}</span></div>${groups(b).map(g=>`<div class="it"><b>${g.nos.map(n=>n+'번').join(', ')}</b> ${g.concept?'<b class="cp">'+esc(g.concept)+'</b>':'<span style="color:#999">핵심 개념을 교과서에서 찾아 적어 보세요.</span>'}${g.memo?'<div class="mm">'+esc(g.memo)+'</div>':''}</div>`).join('')}<div class="mine">내 말로 다시 정리해 보기</div><div class="ln"></div><div class="ln"></div></div>`;
+  const cost=b=>16+groups(b).reduce((a,g)=>a+4+5.6*Math.ceil((((g.concept||'').length+3)+(g.memo||'').length*1.0)/32),0)+26;
   if(!blocks.length){pages.push(`<div class="pg"><h1 style="margin-top:40mm">모두 잘했어요!</h1><div class="sub">${perfect.length?esc(perfect.join(', '))+' 과목에서 틀린 문항이 없어요.':'다시 볼 문항이 없어요.'}<br>배운 내용을 친구에게 설명해 보는 것도 좋아요.</div>${foot}</div>`)}
-  else for(let i=0;i<blocks.length;i+=4){const part=blocks.slice(i,i+4);pages.push(`<div class="pg"><div style="font-size:12pt;margin-bottom:5mm;color:#666">번호 ${no} · 다시 보기 ${Math.floor(i/4)+1}</div>${part.map(blkHtml).join('')}${foot}</div>`)}
+  else{const LIM=222;let cur=[],used=0,pn=0;const flush=()=>{if(!cur.length)return;pn++;pages.push(`<div class="pg"><div style="font-size:12pt;margin-bottom:5mm;color:#666">번호 ${no} · 다시 보기 ${pn}</div>${cur.map(blkHtml).join('')}${foot}</div>`);cur=[];used=0};
+    blocks.forEach(b=>{const c=cost(b);if(cur.length&&used+c>LIM)flush();cur.push(b);used+=c+5});flush()}
   if(pages.length%2)pages.push('<div class="pg"></div>');
   return pages}
 function renderWs(){const el=$('#wsStu');const cur=el.value;el.innerHTML='';const nos=[...new Set(analysisSubs().flatMap(s=>s.stu.map(x=>x.no)))].sort((a,b)=>a-b);nos.forEach(n=>el.append(h('option',{value:n},n+'번')));if(cur&&nos.includes(+cur))el.value=cur;
@@ -456,6 +507,39 @@ function showImport(text){const R=$('#aiPrev');R.innerHTML='';let res;try{res=im
     if(d.name)S.name=d.name;if(d.thr)S.thr=d.thr;S.cur=0;$('#exName').value=S.name;$('#thr').value=S.thr;save();pendingImp=null;renderAll();R.innerHTML='';toast('반영했어요');goId('sum')}}
 $('#aiPick').onclick=async()=>{const f=await pickFile('.csv,.txt,.tsv,.json');if(!f)return;showImport(await readFileText(f))};
 $('#aiRead').onclick=()=>{const t=$('#aiPaste').value;if(!t.trim()){toast('붙여 넣을 글이 없어요');return}showImport(t)};
+
+
+/* ===== 복습 설명(AI) ===== */
+function wrongItemsBySub(){return analysisSubs().map(s=>{const c=compute(s);return{s,idx:s.items.map((_,i)=>i).filter(i=>s.items[i].key&&c.st[i].c<c.n)}}).filter(x=>x.idx.length)}
+$('#rvPrompt').onclick=()=>{const W=wrongItemsBySub();if(!W.length){toast('먼저 정답과 학생 답안을 넣어 주세요');return}
+  const rows=W.flatMap(({s,idx})=>idx.map(i=>`${s.name} | ${s.items[i].no}번 | ${s.items[i].unit||'[단원]'} | ${s.items[i].concept||'[시험지에서 확인]'}`)).join('\n');
+  copyText(`초등 6학년 학력평가 후 학생에게 나눠 줄 "복습 학습지"의 설명을 써 주세요.
+함께 드린 시험지에서 아래 문항이 묻는 교과 개념을 찾아, 학생이 스스로 읽고 이해할 수 있는 설명을 써 주세요.
+
+[규칙]
+1. 시험 문제 본문, 보기, 정답을 그대로 쓰지 마세요. 개념 설명만 씁니다. (학생이 학습지를 집에 가져가요)
+2. 문항마다 2~3문장, 6학년이 읽을 수 있는 쉬운 말로 씁니다. 필요하면 쉬운 예 하나를 넣어요.
+3. 핵심 개념 칸이 [시험지에서 확인]이면, 시험지를 보고 핵심 개념을 10자 안팎의 짧은 말로 직접 적어 주세요.
+4. 교과서 내용이 확실하지 않으면 지어내지 말고 설명 칸에 [확인 필요]라고 적어 주세요.
+5. 학생 이름이나 점수는 쓰지 않습니다.
+6. 결과는 설명 없이 CSV 줄만, 가능하면 파일(.csv)로 주세요. 파일이 어려우면 코드 블록 하나로 주세요. 설명에 쉼표가 있으면 큰따옴표로 감싸 주세요.
+
+[출력 양식] 한 줄에 문항 하나:
+복습,과목명,문항번호,핵심 개념,복습 설명
+예) 복습,사회,12,민주주의의 의미,"민주주의는 국민이 주인이 되어 나라의 일을 함께 결정하는 것이에요. 학급 회의에서 다수결로 정하는 것도 작은 민주주의예요."
+
+[설명을 써 줄 문항: 과목 | 문항 | 단원 | 지금 적힌 핵심 개념]
+${rows}`,'복습 설명 요청문을 복사했어요')};
+function parseReview(text){const rows=parseTable(text);const out=[],warn=[];rows.forEach(r=>{if((r[0]||'').replace(/\s/g,'')!=='복습')return;const no=+String(r[2]).replace(/\D/g,'');if(!no){warn.push('문항번호를 읽지 못한 줄이 있어요');return}out.push({sub:r[1],no,concept:r[3]||'',memo:r.slice(4).join(' ').trim()})});return{out,warn}}
+let pendingRv=null;
+function showReview(text){const R=$('#rvPrev');R.innerHTML='';const {out,warn}=parseReview(text);if(!out.length){R.append(h('div',{class:'box bad'},'"복습,과목명,문항번호,핵심개념,설명" 형태의 줄을 찾지 못했어요.'));return}
+  let ok=0;const miss=[];out.forEach(x=>{const s=S.subs.find(z=>z.name===x.sub);if(s&&s.items[x.no-1])ok++;else miss.push(`${x.sub} ${x.no}번`)});
+  if(miss.length)warn.push('이 도구에 없는 문항이라 건너뛸 항목: '+miss.slice(0,8).join(', '));
+  const unsure=out.filter(x=>/\[확인 필요\]/.test(x.memo)).length;if(unsure)warn.push(`AI가 "[확인 필요]"로 남긴 설명이 ${unsure}건 있어요. 선생님이 채워 주세요.`);
+  pendingRv=out;R.append(h('div',{class:'box '+(warn.length?'':'ok')},`읽은 설명 ${out.length}건 중 ${ok}건을 학습지에 넣을 수 있어요.`,warn.length?h('ul',{style:'margin:4px 0 0 18px;padding:0'},...warn.map(w=>h('li',null,w))):null),
+   h('button',{class:'btn p',onclick:()=>{pendingRv.forEach(x=>{const s=S.subs.find(z=>z.name===x.sub);if(!s)return;const it=s.items[x.no-1];if(!it)return;if(x.concept&&!it.concept)it.concept=x.concept;it.memo=x.memo});save();pendingRv=null;R.innerHTML='';renderAll();toast('학습지에 반영했어요. 아래 미리보기를 확인해 보세요')}},'학습지에 반영'))}
+$('#rvPick').onclick=async()=>{const f=await pickFile('.csv,.txt,.tsv');if(!f)return;showReview(await readFileText(f))};
+$('#rvRead').onclick=()=>{const v=$('#rvPaste').value;if(!v.trim()){toast('붙여 넣을 글이 없어요');return}showReview(v)};
 
 /* ===== 예시 ===== */
 $('#loadSample').onclick=()=>{if(S.subs.length&&!confirm('지금 자료를 예시 데이터로 바꿀까요?'))return;let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};

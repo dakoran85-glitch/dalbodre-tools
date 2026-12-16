@@ -126,6 +126,48 @@ function footer(){return h('p',{class:'foot'},'달보드레쌤 제작 · 비상�
 function shuffle(a){a=a.slice();const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function randInt(n){const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n}
 
+/* ===== 글 직접 고치기(GitHub 토큰 방식) ===== */
+function siteEditor(appId){
+  const SEL='h1,h2,h3,p,li,summary,.box,.stepcard p';const BAD='button,input,select,textarea,a,table,dialog,[contenteditable]';
+  let els=$$(SEL).filter(e=>!e.id&&e.textContent.trim()&&!e.querySelector(BAD)&&!e.closest('dialog,#siteEdBar'));
+  els=els.filter(e=>!els.some(o=>o!==e&&o.contains(e)));
+  const clean=html=>{const d=document.createElement('div');d.innerHTML=html;const ok=new Set(['B','I','U','BR','STRONG','EM']);(function w(n){Array.from(n.childNodes).forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...Array.from(c.childNodes));return}Array.from(c.attributes).forEach(a=>c.removeAttribute(a.name));w(c)}else if(c.nodeType!==3)c.remove()})})(d);
+    // 위 replaceWith 뒤 남은 자식도 다시 훑기
+    (function w2(n){Array.from(n.childNodes).forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(...Array.from(c.childNodes));w2(n);return}w2(c)}})})(d);return d.innerHTML};
+  const orig=els.map(e=>e.innerHTML);
+  fetch(new URL('../site-config.json',location.href).href+'?t='+Date.now()).then(r=>r.ok?r.json():null).then(cfg=>{if(!cfg||!cfg[appId])return;Object.entries(cfg[appId]).forEach(([k,v])=>{const e=els[+k];if(e&&orig[+k]!==undefined)e.innerHTML=clean(v)})}).catch(()=>{});
+  const TK='siteEditor.token';let editing=false;
+  const gear=h('button',{id:'siteEdGear',title:'이 페이지의 글 고치기(관리자)',style:'position:fixed;left:10px;bottom:10px;z-index:40;border:0;background:#fff;border-radius:50%;width:34px;height:34px;opacity:.35;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)'},'✎');
+  document.body.append(gear);
+  const bar=h('div',{id:'siteEdBar',style:'display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:#2b2f45;color:#fff;padding:8px 14px;align-items:center;gap:8px;flex-wrap:wrap'});
+  document.body.append(bar);
+  function origin(){const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';const r=location.pathname.split('/').filter(Boolean)[0]||'';return{owner:o,repo:r}}
+  const b64=s=>btoa(unescape(encodeURIComponent(s)));const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+  function setEdit(on){editing=on;els.forEach(e=>{if(on){e.setAttribute('contenteditable','true');e.style.outline='2px dashed #f2b36b';e.style.outlineOffset='2px'}else{e.removeAttribute('contenteditable');e.style.outline='';e.style.outlineOffset=''}});bar.style.display=on?'flex':'none';gear.style.display=on?'none':''}
+  document.addEventListener('click',ev=>{if(!editing)return;const a=ev.target.closest('a');if(a)ev.preventDefault();const s=ev.target.closest('summary');if(s)ev.preventDefault()},true);
+  document.addEventListener('keydown',ev=>{if(editing&&ev.target.closest&&ev.target.closest('summary')&&ev.key===' ')ev.stopPropagation()},true);
+  function drawBar(){bar.innerHTML='';const msg=h('span',{style:'flex:1 1 240px;font-size:14px'},'편집 중: 점선 글을 눌러 고친 뒤 [저장]을 누르세요. (굵게는 Ctrl+B)');
+    const mk=(t,f,bg)=>h('button',{style:`border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;background:${bg||'#fff'}`,onclick:f},t);
+    bar.append(msg,mk('저장',save,'#cdeede'),mk('이 페이지를 기본 문구로 되돌리기',reset,'#fcd9e4'),mk('취소',()=>{els.forEach((e,i)=>e.innerHTML=curSaved[i]);setEdit(false)}))}
+  let curSaved=[];
+  function snapshot(){curSaved=els.map(e=>e.innerHTML)}
+  async function api(path,opt){const t=localStorage.getItem(TK);const {owner,repo}=origin();const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/${path}`,Object.assign({headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}},opt));return r}
+  async function commit(mut,msg){let sha,cfg={};const g=await api('contents/site-config.json');if(g.status===200){const j=await g.json();sha=j.sha;try{cfg=JSON.parse(unb64(j.content))}catch(e){cfg={}}}else if(g.status!==404){throw new Error(g.status===401||g.status===403?'토큰 권한이 없어요(Contents 읽기·쓰기 권한이 필요해요).':'GitHub 응답 오류 '+g.status)}
+    mut(cfg);const body={message:msg,content:b64(JSON.stringify(cfg,null,1))};if(sha)body.sha=sha;const p=await api('contents/site-config.json',{method:'PUT',body:JSON.stringify(body)});if(!p.ok)throw new Error(p.status===401||p.status===403?'토큰 권한이 없어요(Contents 읽기·쓰기 권한이 필요해요).':p.status===404?'저장소를 찾지 못했어요. 토큰이 이 저장소에 허용됐는지 확인하세요.':'저장 실패 '+p.status)}
+  async function save(){const ch={};els.forEach((e,i)=>{const v=clean(e.innerHTML);if(v!==clean(orig[i]))ch[i]=v});try{await commit(cfg=>{if(Object.keys(ch).length)cfg[appId]=ch;else delete cfg[appId]},`문구 수정: ${appId}`);snapshot();setEdit(false);toast('저장했어요. 1~2분 뒤 모든 방문자에게 반영돼요')}catch(e){alert('저장하지 못했어요: '+e.message)}}
+  async function reset(){if(!confirm('이 페이지의 고친 문구를 모두 기본으로 되돌릴까요?'))return;try{await commit(cfg=>{delete cfg[appId]},`문구 되돌리기: ${appId}`);els.forEach((e,i)=>e.innerHTML=orig[i]);snapshot();setEdit(false);toast('기본 문구로 되돌렸어요')}catch(e){alert('되돌리지 못했어요: '+e.message)}}
+  const dlg=h('dialog',{id:'siteEdDlg'});document.body.append(dlg);
+  gear.onclick=()=>{const has=!!localStorage.getItem(TK);const o=origin();dlg.innerHTML='';
+    dlg.append(h('h2',null,'이 페이지의 글 고치기'),h('p',{class:'note'},'GitHub는 로그인 상태를 이 페이지에 알려 주지 않아요. 대신 본인만 아는 "접근 토큰"을 이 브라우저에 한 번 넣어 두면, 점선으로 표시되는 글을 직접 고치고 저장할 수 있어요. 저장하면 저장소의 site-config.json에 기록돼 모든 방문자에게 보여요.'));
+    if(!has){const inp=h('input',{type:'password',placeholder:'github_pat_… 토큰 붙여 넣기',autocomplete:'off'});
+      dlg.append(h('div',{class:'box info'},h('b',null,'토큰 만드는 법'),h('ol',{style:'margin:4px 0 0 18px;padding:0'},h('li',null,'GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token'),h('li',null,`Repository access: Only select repositories → ${o.repo||'이 저장소'} 하나만`),h('li',null,'Permissions → Repository permissions → Contents: Read and write'),h('li',null,'만료일은 짧게(예: 30일). 만든 토큰을 아래에 붙여 넣기'))),inp,h('p',{class:'note',style:'margin-top:6px'},'토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지지 않아요(GitHub 저장 요청 제외). 공용 컴퓨터에서는 쓰지 마세요.'),
+        h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn p',onclick:()=>{if(!inp.value.trim())return;localStorage.setItem(TK,inp.value.trim());dlg.close();toast('토큰을 저장했어요. ✎ 를 다시 눌러 주세요')}},'토큰 저장'),h('button',{class:'btn',onclick:()=>dlg.close()},'닫기')))}
+    else dlg.append(h('div',{class:'row'},h('button',{class:'btn p',onclick:()=>{dlg.close();snapshot();drawBar();setEdit(true)}},'편집 시작'),h('button',{class:'btn d',onclick:()=>{localStorage.removeItem(TK);dlg.close();toast('토큰을 지웠어요')}},'토큰 지우기'),h('button',{class:'btn',onclick:()=>dlg.close()},'닫기')));
+    dlg.showModal()};
+  snapshot();
+}
+
+siteEditor("notice-checker");
 const KEY='notice.v1';let S=store.get(KEY,{board:[]});const save=()=>store.set(KEY,S);const go=setupTabs(document);
 /* ---------- A. 공문 ---------- */
 const GSAMPLE=`제목: 2027학년도 학교폭력 예방교육 실적 제출 안내
