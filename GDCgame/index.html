@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#6cc6ff">
-<meta name="app-version" content="24">
+<meta name="app-version" content="25">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46,8 +46,8 @@ p.lead{line-height:1.65;font-size:15.5px;margin:0}
 .field span{display:block;font-size:14px;margin-bottom:6px;font-weight:700}
 .field input,.field select{width:100%;padding:12px 14px;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:20px}
 .emos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.emos button{font-size:28px;padding:6px 0;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--ink);cursor:pointer}.emos button.on{background:var(--y);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.teams button{padding:12px 0;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:22px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.teams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.teams button{padding:12px 0;border-radius:16px;border:3px solid var(--ink);background:#fff;font-size:19px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .teams button.on{color:#fff;-webkit-text-stroke:0}
 .note{color:var(--mut);font-size:13.5px;line-height:1.6}
 .hero{width:min(340px,86vw);aspect-ratio:360/300;border-radius:24px;display:block;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);margin-top:4px}
@@ -148,7 +148,7 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
     <button class="mode" data-go="tv"><b>📺 교실 TV</b><span>선생님 노트북·TV에서 열기. 방 번호와 순위판을 보여줘요.</span></button>
     <button class="mode" data-go="join"><b>📱 모둠 기기</b><span>교실 TV의 QR을 아이 폰·태블릿 카메라로 찍으면 바로 참가 화면이 열려요.</span></button>
     <button class="mode" data-go="solo"><b>🧱 TV 없이 연습</b><span>기기 한 대로 벽 15개 도전.</span></button>
-    <div class="mode" id="demoCard" role="button" tabindex="0" style="cursor:pointer"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 카드를 누르면 6모둠, 숫자를 누르면 그 모둠 수로 시작해요.</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a></div></div>
+    <div class="mode" id="demoCard" role="button" tabindex="0" style="cursor:pointer"><b>🤖 데모 보기</b><span>가상 모둠으로 TV 게임 화면을 바로 돌려 봐요. 카드를 누르면 7모둠, 숫자를 누르면 그 모둠 수로 시작해요.</span><div class="row demoN"><a class="btn ghost sm2" href="?demo=tv&n=2">2</a><a class="btn ghost sm2" href="?demo=tv&n=3">3</a><a class="btn ghost sm2" href="?demo=tv&n=4">4</a><a class="btn ghost sm2" href="?demo=tv&n=5">5</a><a class="btn ghost sm2" href="?demo=tv&n=6">6</a><a class="btn ghost sm2" href="?demo=tv&n=7">7</a></div></div>
   </div>
   <p class="note card" style="padding:12px 16px">폰은 <b>세로</b>로 세워 두면 전신이 더 잘 잡혀요. 태블릿은 가로·세로 모두 괜찮아요. 크롬, 삼성 인터넷, 사파리에서 동작해요.<br>💛 인스타그램 <a href="https://www.instagram.com/ji_suns_ai/" target="_blank" rel="noopener">@ji_suns_ai</a> 중학교 체육 선생님이 개발하신 앱을 보고 개선판을 만든 거예요.</p>
 </div></section>
@@ -225,7 +225,7 @@ button.sm{background:#fff;border:3px solid var(--ink);border-radius:999px;paddin
       <div class="feed" id="tvFeed"></div>
     </div>
     <div>
-      <div class="row" style="justify-content:space-between"><h2 id="tvTitle" class="chip" style="font-size:26px;padding:6px 18px">참가 대기 중 · 최대 6모둠</h2><div class="tvtime" id="tvTime"></div></div>
+      <div class="row" style="justify-content:space-between"><h2 id="tvTitle" class="chip" style="font-size:26px;padding:6px 18px">참가 대기 중 · 최대 7모둠</h2><div class="tvtime" id="tvTime"></div></div>
       <div class="board" id="tvBoard"></div>
     </div>
   </div>
@@ -414,8 +414,8 @@ const WALLS = {
   gold:   {c:['#ffd700','#ffc800','#ffe44d','#f5b800','#ffdb26'], m:'#fff8c9', rim:'#8a5a00'},
 };
 // 황금 벽: 판의 seed로 정해져서 TV와 모든 모둠 기기에서 같은 벽이 황금 벽이 됨 (통과하면 2개)
-const PTS_DEF = [10,9,8,7,6,5];
-function readPts(){ try { const a = JSON.parse(localStorage.cbm_pts || 'null'); if (Array.isArray(a) && a.length === 6) return a.map(v => Math.max(0, Math.min(99, +v || 0))); } catch(e){} return PTS_DEF.slice(); }
+const PTS_DEF = [10,9,8,7,6,5,4];
+function readPts(){ try { const a = JSON.parse(localStorage.cbm_pts || 'null'); if (Array.isArray(a) && a.length >= 6){ const r = a.slice(0,7).map(v => Math.max(0, Math.min(99, +v || 0))); if (r.length < 7) r.push(Math.max(0, r[5] - 1)); return r; } } catch(e){} return PTS_DEF.slice(); }
 const isGold = (seed, i) => i > 0 && rngS((seed|0) * 31 + i * 7919)() < .14;
 function bricks(x, W, H, bh, st, seed){
   x.fillStyle = st.m; x.fillRect(0,0,W,H);
@@ -536,8 +536,8 @@ function heroDraw(){
 }
 document.fonts?.load?.(`20px ${FONT}`).then(heroDraw).catch(()=>{}); heroDraw();
 
-const TCOL = ['#ff4b4b','#2f80ff','#ffb800','#1fbf5f','#a259ff','#ff7a1a'];
-const MAXT = 6;
+const TCOL = ['#ff4b4b','#2f80ff','#ffb800','#1fbf5f','#a259ff','#ff7a1a','#ec4899'];
+const MAXT = 7;
 const tcol = n => TCOL[(n-1) % TCOL.length];
 const STAND = kpOf(figure([95,92,85,88,95,90,85,90]));
 const tvWallCache = new Map();
@@ -1125,7 +1125,7 @@ function tv(){
     if (phase === 'play' && el >= cfg.dur*1000 + 1200) end();
     if (phase === 'lobby') renderLobby(); else renderRank();
   }, 1000);
-  const BOTN = ['⚡ 번개','🐰 토끼','🐯 호랑이','🐧 펭귄','🦖 공룡','🚀 로켓'];
+  const BOTN = ['⚡ 번개','🐰 토끼','🐯 호랑이','🐧 펭귄','🦖 공룡','🚀 로켓','🦄 유니콘'];
   function addBot(){
     let k = MAXT; while (teams.has(k)) k--; if (k < 1) return;
     teams.set(k, {team:k, name:BOTN[k-1]+'팀', walls:0, last:0, pct:0, passIdx:-1, seen:Date.now(), ready:true, demo:true, skill:.45+Math.random()*.45});
@@ -1275,7 +1275,7 @@ function go(id){
 if (Q.get('room')) go('join');
 if (DEMO && Q.get('demo') === 'solo') solo();
 // 데모 카드 아무 데나 눌러도 시작 (숫자 버튼은 그 모둠 수로)
-$('#demoCard').addEventListener('click', e => { if (e.target.closest('a')) return; location.href = location.pathname + '?demo=tv&n=6'; });
+$('#demoCard').addEventListener('click', e => { if (e.target.closest('a')) return; location.href = location.pathname + '?demo=tv&n=7'; });
 if (DEMO && Q.get('demo') === 'tv'){ tv(); setTimeout(()=>$('#tvStart').click(), 300); }
 </script>
 <script>
