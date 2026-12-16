@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>행사·업무 한 바퀴 도우미 · 달보드레쌤</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>:root{--bg:#fdf8f3;--card:#ffffff;--ink:#2b2f45;--muted:#6b7089;--line:#eadfd3;--peach:#ffd9c7;--mint:#cdeede;--sky:#d3e7fb;--lav:#e3dbf7;--yel:#fff1b8;--pink:#fcd9e4;--acc:#5a67d8;--acc-d:#3f4bb3;--ok:#2f8f5b;--warn:#b7791f;--bad:#d1495b;--radius:14px;--shadow:0 1px 2px rgba(60,50,40,.06),0 8px 22px -14px rgba(60,50,40,.3)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;font-size:15.5px;line-height:1.65}
+h1,h2,h3,h4{font-family:"Jua","Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,var(--peach),var(--pink) 55%,var(--lav));border-radius:20px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+.hero h1{font-size:clamp(24px,4.2vw,34px)}
+.hero p{color:#4c5070;margin-top:4px;font-size:14.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:19px;margin-bottom:8px}
+.card h3{font-size:16.5px;margin:10px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.top{align-items:flex-start}
+.grow{flex:1 1 220px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--muted);font-weight:700}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{border:1px solid #d9cdbf;background:#fff;border-radius:10px;padding:8px 10px;min-height:40px;width:100%;color:var(--ink)}
+textarea{resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #9fa8f5;outline-offset:1px}
+.btn{border:1px solid #cfc3b5;background:#fff;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#faf3ea}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:var(--acc-d)}
+.btn.g{background:var(--mint);border-color:#b3dcc8}
+.btn.d{background:#fff0f0;border-color:#f2c4c8;color:#a1303d}
+.btn.sm{min-height:32px;padding:3px 10px;font-size:13.5px}
+.note{color:var(--muted);font-size:13.5px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;background:var(--lav)}
+.tag.ok{background:#d8f1e3;color:#1f6b42}.tag.warn{background:var(--yel);color:#7a5200}.tag.bad{background:#fde0e3;color:#a1303d}.tag.sky{background:var(--sky);color:#25507e}
+.box{border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--yel);font-size:14.5px}
+.box.info{background:var(--sky)}.box.ok{background:#d8f1e3}.box.bad{background:#fde0e3}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#f6ede2;position:sticky;top:0;font-weight:700}
+.scroll{overflow:auto;max-height:70vh;border-radius:10px}
+.bar{height:10px;border-radius:6px;background:#eee3d6;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.red i{background:var(--bad)}.bar.org i{background:#e8913a}.bar.grn i{background:var(--ok)}
+.foot{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+dialog{border:none;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(620px,94vw);width:100%}
+dialog::backdrop{background:rgba(40,35,55,.45)}
+#printRoot{display:none}
+@media print{
+  body.printing>*:not(#printRoot){display:none!important}
+  body.printing #printRoot{display:block}
+  body.printing{background:#fff;font-size:12pt}
+  @page{size:A4;margin:0}
+}
+@media (max-width:560px){.wrap{padding:10px 10px 50px}.card{padding:12px}}
+
+.tk{display:grid;grid-template-columns:28px 78px 1fr 90px 110px 34px;gap:6px;align-items:start;border-bottom:1px solid var(--line);padding:6px 0}
+.tk.done{opacity:.5;text-decoration:line-through}
+.dd{font-weight:700;border-radius:8px;padding:2px 6px;text-align:center;font-size:13px}
+.d-over{background:#fde0e3;color:#a1303d}.d-soon{background:var(--yel)}.d-ok{background:#d8f1e3}.d-far{background:var(--sky)}
+.gu{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700}
+.gu.필수{background:#fde0e3;color:#a1303d}.gu.권장{background:var(--yel)}.gu.제안{background:var(--sky)}.gu.확인{background:var(--lav)}
+.ev{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin:6px 0}
+@media (max-width:640px){.tk{grid-template-columns:24px 1fr;}.tk>*:nth-child(n+3){grid-column:2}}
+@media print{.noprint{display:none!important}}
+</style></head>
+<body><div class="wrap">
+<div class="hero"><h1>행사·업무 한 바퀴 도우미</h1><p>행사일(D-day)에서 거꾸로 세어 할 일 일정을 만들고, 끝나면 내년 담당자를 위한 인수인계서까지 정리해요.</p></div>
+<div class="box info"><b>구분 표시 원칙.</b> 기본값은 <span class="gu 제안">제안</span>이에요. <span class="gu 필수">필수</span>는 공문·규정의 근거 문구를 적었을 때만 쓸 수 있고, 근거가 없으면 <span class="gu 확인">필수 여부 확인 필요</span>로 둬요. 날짜와 금액은 지어내지 않고 비워 두거나 <b>[확인 필요]</b>로 표시해요.</div>
+<div class="tabs" role="tablist"><button data-id="plan">1 일정 만들기</button><button data-id="all">2 한눈에 보기</button><button data-id="role">3 역할 분담</button><button data-id="chk">4 체크리스트</button><button data-id="hand">5 인수인계서</button></div>
+
+<section class="panel" id="p-plan">
+<div class="card"><h2>행사 정보</h2>
+<div class="row top"><label class="f grow">행사·업무 이름<input type="text" id="evName" placeholder="예: 6학년 현장체험학습"></label>
+<label class="f">행사일(D-day)<input type="date" id="evDate"></label>
+<label class="f grow">유형(밑그림)<select id="tpl"></select></label></div>
+<div class="row" style="margin-top:8px"><button class="btn p" id="mk">밑그림으로 일정 만들기</button><button class="btn" id="addEv">이 행사를 목록에 저장</button><span class="note">밑그림의 D-일수는 흔한 순서를 담은 제안이에요. 학교 상황에 맞게 고치세요.</span></div></div>
+<div class="card"><h2>할 일 <span class="note" id="tkCount"></span></h2>
+<div id="tkList"></div><div class="row" style="margin-top:8px"><button class="btn" id="addTk">할 일 추가</button><button class="btn" id="sortTk">날짜순 정렬</button></div></div>
+<div class="card"><h2>학사일정 겹침 점검</h2><p class="note">학사일정(날짜와 내용을 한 줄씩, 예: <b>2027-05-12 중간 평가</b> 또는 <b>5/12 현장체험</b>)을 붙여 넣으면 할 일 날짜와 겹치는지 알려 줘요. 주말도 함께 표시해요.</p>
+<textarea id="cal" rows="4"></textarea><div class="row" style="margin-top:6px"><button class="btn g" id="calChk">겹침 점검</button></div><div id="calRes"></div></div>
+</section>
+
+<section class="panel" id="p-all">
+<div class="card"><h2>저장한 행사들</h2><p class="note">행사별 할 일을 날짜순으로 모아 볼 수 있어요.</p><div id="evList"></div></div>
+<div class="card"><h2>앞으로 할 일(전체)</h2><div class="scroll"><table class="t" id="allT"></table></div></div>
+</section>
+
+<section class="panel" id="p-role">
+<div class="card"><h2>역할 분담표</h2><p class="note">할 일의 담당자 칸에 적은 이름으로 자동 집계해요. 한 사람에게 일이 몰리거나 주말에 일정이 잡히면 알려 줘요.</p><div id="roleRes"></div><div class="scroll"><table class="t" id="roleT"></table></div></div>
+</section>
+
+<section class="panel" id="p-chk">
+<div class="card"><div class="row"><h2 class="grow">체크리스트</h2><button class="btn" id="chkCopy">복사(한글용 표)</button><button class="btn" id="chkPrint">인쇄</button></div><div id="chkView"></div></div>
+</section>
+
+<section class="panel" id="p-hand">
+<div class="card"><h2>인수인계서 만들기</h2><p class="note">세 가지만 답하면 나머지는 지금까지 입력한 할 일로 채워져요. 작년 파일이 있다면 불러와서 비교할 수 있어요.</p>
+<label class="f">1. 가장 시간이 많이 걸린 일은 무엇이었나요?<textarea id="h1" rows="2"></textarea></label>
+<label class="f" style="margin-top:8px">2. 다음 담당자가 피했으면 하는 실수는 무엇인가요?<textarea id="h2" rows="2"></textarea></label>
+<label class="f" style="margin-top:8px">3. 내년에는 무엇을 바꾸면 좋을까요?<textarea id="h3" rows="2"></textarea></label>
+<div class="row" style="margin-top:8px"><button class="btn p" id="hMk">인수인계서 만들기</button><button class="btn" id="hCopy">복사</button><button class="btn" id="hDl">내려받기(.txt)</button><button class="btn" id="hJson">이 행사 저장(.json)</button><button class="btn" id="hLoad">작년 파일 불러와 비교</button></div></div>
+<div class="card"><pre class="out" id="hOut" style="white-space:pre-wrap;line-height:1.8;font-family:inherit"></pre></div>
+<div class="card"><h2>AI(웍스 등)에 보낼 [기본 정보] 묶음</h2><p class="note">다른 AI에 교차 점검을 맡길 때 붙여 넣는 글이에요. 개인 이름은 담당 역할로 바꿔서 보내세요.</p><button class="btn" id="aiMk">만들기·복사</button></div>
+</section>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v)}kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let _tt;function toast(m){let t=$('#toast');if(!t){t=h('div',{id:'toast',role:'status'});document.body.append(t)}t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg||'복사했습니다')}
+function download(name,text,mime){const b=new Blob([text],{type:mime||'text/plain;charset=utf-8'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function downloadCSV(name,rows){const q=v=>{v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};download(name,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function toTSV(rows){return rows.map(r=>r.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
+const pad=n=>String(n).padStart(2,'0');
+function todayKST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function nowKST(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value%24;return{h:g('hour'),m:g('minute'),s:g('second')}}
+const parseYMD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
+const fmtYMD=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const addDays=(s,n)=>fmtYMD(parseYMD(s)+n*864e5);
+const diffDays=(a,b)=>Math.round((parseYMD(b)-parseYMD(a))/864e5);
+const WD=['일','월','화','수','목','금','토'];
+const wdOf=s=>WD[new Date(parseYMD(s)).getUTCDay()];
+const kdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[2]}. ${+m[3]}.(${wdOf(s)})`:(s||'')};
+const kdateY=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[1]}. ${+m[2]}. ${+m[3]}.(${wdOf(s)})`:(s||'')};
+function setupTabs(root){const bs=$$('.tabs button',root),ps=$$('.panel',root);function go(i){bs.forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)));ps.forEach((p,j)=>p.classList.toggle('on',i===j))}bs.forEach((b,i)=>b.addEventListener('click',()=>{go(i);try{history.replaceState(null,'','#'+(b.dataset.id||i))}catch(e){}}));const hash=location.hash.slice(1);let i0=bs.findIndex(b=>b.dataset.id===hash);go(i0<0?0:i0);return go}
+function printHTML(html,css){let r=$('#printRoot');if(!r){r=h('div',{id:'printRoot'});document.body.append(r)}r.innerHTML=(css?'<style>'+css+'</style>':'')+html;document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');r.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}if(!/Chrome|Safari/.test(navigator.userAgent))done()},60)}
+function readFileText(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file,'utf-8')})}
+function pickFile(accept){return new Promise(res=>{const i=h('input',{type:'file',accept:accept||'*'});i.onchange=()=>res(i.files[0]||null);i.click()})}
+function footer(){return h('p',{class:'foot'},'달보드레쌤 제작 · 비상업적으로 자유롭게 사용·수정·배포할 수 있어요 · 입력한 내용은 이 브라우저 안에서만 처리되고 저장됩니다.')}
+function shuffle(a){a=a.slice();const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function randInt(n){const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n}
+
+const KEY='cycle.v1';
+const TPL={
+'체험학습':[['안내공문·계획 기안',-60],['장소 답사·섭외',-50],['버스·업체 견적 확인',-45],['학부모 안내문·동의서 배부',-30],['동의서·참가비 수합',-21],['안전교육·인솔 분담표',-14],['응급·보험 확인',-10],['최종 인원 확정·업체 통보',-7],['당일 준비물·비상연락망 점검',-2],['행사 당일',0],['정산·결과 보고',7]],
+'행사·대회':[['계획 수립·결재',-45],['장소·일정 확정',-35],['홍보·참가 신청 안내',-28],['참가 신청 마감',-14],['물품 구입·준비',-10],['리허설·역할 확인',-3],['당일 설치',-1],['행사 당일',0],['정리·결과 보고',5]],
+'학부모 행사':[['계획·결재',-30],['안내문 배부(전체 보호자 대상 표현 점검)',-21],['신청·참석 수합',-10],['자료 준비',-5],['장소 점검',-1],['행사 당일',0],['만족도 조사·정리',5]],
+'공모 신청':[['공고 확인·참여 여부 결정',-40],['신청서 초안',-25],['증빙 자료 모으기',-18],['내부 검토·수정',-7],['최종 점검·결재',-3],['제출 마감일',0]],
+'연수 운영':[['연수 계획·강사 섭외',-45],['장소·시설 확인',-30],['참석자 모집',-21],['자료 준비',-7],['안내 문자·공지',-2],['연수 당일',0],['후기·정산',7]],
+'정산·보고':[['증빙 모으기',-14],['집행 내역 정리',-10],['정산서 작성',-5],['결재 상신',-2],['제출 마감일',0]],
+'학기초 업무':[['업무 분장 확인',-14],['전년도 인수인계 확인',-12],['학급·학년 계획 수립',-7],['학부모 안내 자료 준비',-3],['개학·시작일',0]],
+'직접 만들기':[]};
+const GUBUN=['제안','권장','필수','필수 여부 확인 필요'];
+let S=store.get(KEY,{cur:{name:'',date:'',tpl:'체험학습',tasks:[]},events:[],h:['','','']});
+const save=()=>store.set(KEY,S);
+const go=setupTabs(document);
+Object.keys(TPL).forEach(k=>$('#tpl').append(h('option',null,k)));
+let uid=Date.now();
+function dd(t){if(!S.cur.date||t.off==null)return null;return addDays(S.cur.date,t.off)}
+$('#evName').value=S.cur.name;$('#evDate').value=S.cur.date;$('#tpl').value=S.cur.tpl;
+$('#evName').oninput=e=>{S.cur.name=e.target.value;save()};$('#evDate').onchange=e=>{S.cur.date=e.target.value;save();renderAll()};$('#tpl').onchange=e=>{S.cur.tpl=e.target.value;save()};
+$('#mk').onclick=()=>{if(!S.cur.date){toast('행사일을 먼저 골라 주세요');return}if(S.cur.tasks.length&&!confirm('현재 할 일을 밑그림으로 바꿀까요?'))return;S.cur.tasks=TPL[S.cur.tpl].map(([t,o])=>({id:uid++,title:t,off:o,date:'',who:'',gubun:'제안',basis:'',done:false,memo:''}));S.cur.tasks.forEach(t=>t.date=addDays(S.cur.date,t.off));save();renderAll();toast(S.cur.tasks.length+'개 할 일을 만들었어요')};
+$('#addTk').onclick=()=>{S.cur.tasks.push({id:uid++,title:'',off:0,date:S.cur.date||'',who:'',gubun:'제안',basis:'',done:false,memo:''});save();renderAll()};
+$('#sortTk').onclick=()=>{S.cur.tasks.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));save();renderAll()};
+function dChip(date){if(!date)return h('span',{class:'dd d-far'},'[확인 필요]');const d=diffDays(todayKST(),date);const c=d<0?'d-over':d<=3?'d-soon':d<=14?'d-ok':'d-far';return h('span',{class:'dd '+c},d===0?'D-DAY':d>0?'D-'+d:'D+'+(-d))}
+function isWeekend(s){const w=new Date(parseYMD(s)).getUTCDay();return w===0||w===6}
+function renderTasks(){
+  const L=$('#tkList');L.innerHTML='';
+  S.cur.tasks.forEach((t,i)=>{
+    const g=h('select',{'aria-label':'구분',onchange:e=>{if(e.target.value==='필수'&&!t.basis.trim()){toast('필수는 근거 문구를 먼저 적어야 해요');e.target.value=t.gubun==='필수'?'제안':t.gubun;$('#bas'+t.id).focus();return}t.gubun=e.target.value;save();renderAll()}},...GUBUN.map(x=>{const o=h('option',null,x);if(x===t.gubun)o.selected=true;return o}));
+    const row=h('div',{class:'tk'+(t.done?' done':'')},
+      h('input',{type:'checkbox',checked:t.done,'aria-label':'완료',onchange:e=>{t.done=e.target.checked;save();renderAll()}}),
+      h('div',null,h('input',{type:'date',value:t.date||'',onchange:e=>{t.date=e.target.value;save();renderAll()}}),dChip(t.done?null:t.date)),
+      h('div',null,h('input',{type:'text',value:t.title,placeholder:'할 일','aria-label':'할 일',onchange:e=>{t.title=e.target.value;save();renderAll()}}),
+        h('input',{type:'text',id:'bas'+t.id,value:t.basis,placeholder:'근거 문구(공문 문서번호·규정 문장) — 필수일 때 필요',style:'margin-top:4px;font-size:13px',onchange:e=>{t.basis=e.target.value;save()}}),
+        t.date&&isWeekend(t.date)?h('span',{class:'tag warn'},'주말 일정'):null),
+      h('div',null,h('input',{type:'text',value:t.who,placeholder:'담당','aria-label':'담당',onchange:e=>{t.who=e.target.value;save();renderAll()}})),
+      g,h('button',{class:'btn sm d',title:'삭제',onclick:()=>{S.cur.tasks.splice(i,1);save();renderAll()}},'×'));
+    L.append(row)});
+  if(!S.cur.tasks.length)L.append(h('p',{class:'note'},'행사일을 고르고 [밑그림으로 일정 만들기]를 눌러 보세요.'));
+  $('#tkCount').textContent='('+S.cur.tasks.filter(t=>t.done).length+'/'+S.cur.tasks.length+' 완료)';
+}
+$('#addEv').onclick=()=>{if(!S.cur.name){toast('행사 이름을 적어 주세요');return}const c=JSON.parse(JSON.stringify(S.cur));const i=S.events.findIndex(e=>e.name===c.name);if(i>=0)S.events[i]=c;else S.events.push(c);save();renderAll();toast('목록에 저장했어요')};
+function allTasks(){const out=[];[S.cur].concat(S.events.filter(e=>e.name!==S.cur.name)).forEach(ev=>ev.tasks.forEach(t=>out.push(Object.assign({ev:ev.name||'(이름 없음)'},t))));return out}
+function renderAllTab(){
+  const L=$('#evList');L.innerHTML='';
+  const evs=S.events.length?S.events:[];evs.forEach((e,i)=>L.append(h('div',{class:'ev row'},h('b',{class:'grow'},e.name),h('span',{class:'tag'},kdate(e.date)),h('span',{class:'note'},e.tasks.filter(t=>t.done).length+'/'+e.tasks.length),h('button',{class:'btn sm',onclick:()=>{S.cur=JSON.parse(JSON.stringify(e));$('#evName').value=S.cur.name;$('#evDate').value=S.cur.date;$('#tpl').value=S.cur.tpl;save();renderAll();go(0)}},'열기'),h('button',{class:'btn sm d',onclick:()=>{S.events.splice(i,1);save();renderAll()}},'삭제'))));
+  if(!evs.length)L.append(h('p',{class:'note'},'아직 저장한 행사가 없어요.'));
+  const T=$('#allT');T.innerHTML='<tr><th>날짜</th><th>D-day</th><th>행사</th><th>할 일</th><th>담당</th><th>구분</th></tr>';
+  allTasks().filter(t=>!t.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).forEach(t=>T.append(h('tr',null,h('td',null,t.date?kdate(t.date):'[확인 필요]'),h('td',null,dChip(t.date)),h('td',null,t.ev),h('td',null,t.title),h('td',null,t.who||'-'),h('td',null,h('span',{class:'gu '+(t.gubun.startsWith('필수 여부')?'확인':t.gubun)},t.gubun)))));
+}
+function renderRoles(){
+  const m={};allTasks().filter(t=>!t.done).forEach(t=>{const k=t.who||'(담당 미정)';(m[k]=m[k]||[]).push(t)});
+  const T=$('#roleT');T.innerHTML='<tr><th>담당</th><th>건수</th><th>가장 가까운 날</th><th>할 일</th></tr>';const R=$('#roleRes');R.innerHTML='';
+  const arr=Object.entries(m).sort((a,b)=>b[1].length-a[1].length);const avg=arr.length?arr.reduce((s,[k,v])=>s+v.length,0)/arr.length:0;
+  arr.forEach(([k,v])=>{const ds=v.map(t=>t.date).filter(Boolean).sort();const wk=v.filter(t=>t.date&&isWeekend(t.date)).length;
+    T.append(h('tr',null,h('td',null,h('b',null,k)),h('td',null,v.length+'건',v.length>=Math.max(4,avg*1.8)?h('span',{class:'tag warn',style:'margin-left:4px'},'일이 몰려요'):null,wk?h('span',{class:'tag bad',style:'margin-left:4px'},'주말 '+wk+'건'):null),h('td',null,ds[0]?kdate(ds[0]):'-'),h('td',null,v.map(t=>t.title).join(' / '))))});
+  const un=(m['(담당 미정)']||[]).length;if(un)R.append(h('div',{class:'box'},'담당이 정해지지 않은 할 일이 '+un+'건 있어요.'));
+  if(!arr.length)R.append(h('p',{class:'note'},'아직 할 일이 없어요.'));
+}
+function renderChk(){
+  const V=$('#chkView');V.innerHTML='';const tk=S.cur.tasks.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const t=h('table',{class:'t'},h('tr',null,...['□','날짜','할 일','담당','구분'].map(x=>h('th',null,x))));
+  tk.forEach(x=>t.append(h('tr',null,h('td',null,x.done?'☑':'□'),h('td',null,x.date?kdate(x.date):'[확인 필요]'),h('td',null,x.title),h('td',null,x.who),h('td',null,x.gubun))));
+  V.append(h('h3',null,(S.cur.name||'(행사명)')+(S.cur.date?' · '+kdateY(S.cur.date):'')),t);
+}
+$('#chkCopy').onclick=()=>copyText(toTSV([['□','날짜','할 일','담당','구분'],...S.cur.tasks.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(x=>[x.done?'☑':'□',x.date?kdate(x.date):'[확인 필요]',x.title,x.who,x.gubun])]),'표로 복사했어요. 한글·엑셀에 붙여 넣으세요.');
+$('#chkPrint').onclick=()=>printHTML('<div style="padding:16mm;font-family:Malgun Gothic,sans-serif">'+$('#chkView').innerHTML+'</div>','table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:5px 8px;font-size:11pt;text-align:left}h3{margin:0 0 8px}');
+/* 학사일정 */
+function parseCal(txt,year){const out=[];txt.split('\n').forEach(l=>{let m=/(\d{4})[-.\/]\s*(\d{1,2})[-.\/]\s*(\d{1,2})/.exec(l),d;if(m)d=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;else{m=/(\d{1,2})\s*[\/.월]\s*(\d{1,2})/.exec(l);if(m)d=`${year}-${pad(+m[1])}-${pad(+m[2])}`}if(d&&!isNaN(parseYMD(d)))out.push({d,t:l.replace(m[0],'').replace(/^[\s\-일.:]+/,'').trim()||l.trim()})});return out}
+$('#calChk').onclick=()=>{const yr=(S.cur.date||todayKST()).slice(0,4);const cal=parseCal($('#cal').value,yr);const R=$('#calRes');R.innerHTML='';
+  if(!cal.length){R.append(h('div',{class:'box'},'날짜를 읽지 못했어요. 한 줄에 날짜 하나씩 적어 주세요.'));return}
+  let n=0;S.cur.tasks.forEach(t=>{if(!t.date)return;cal.filter(c=>c.d===t.date).forEach(c=>{n++;R.append(h('div',{class:'box bad'},`${kdate(t.date)} "${t.title}" 이(가) 학사일정 "${c.t}"과(와) 같은 날이에요.`))});if(isWeekend(t.date)){n++;R.append(h('div',{class:'box'},`${kdate(t.date)} "${t.title}" 은(는) 주말이에요.`))}});
+  if(!n)R.append(h('div',{class:'box ok'},'겹치는 날이 없어요. (붙여 넣은 일정 '+cal.length+'건 기준)'))};
+/* 인수인계서 */
+['h1','h2','h3'].forEach((id,i)=>{$('#'+id).value=S.h[i]||'';$('#'+id).oninput=e=>{S.h[i]=e.target.value;save()}});
+function handoff(){const c=S.cur;const tk=c.tasks.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+  const L=[`[인수인계서] ${c.name||'(행사명)'}`,`기준 행사일: ${c.date?kdateY(c.date):'[확인 필요]'}`,'','1. 한눈에 보는 흐름(행사일 기준 D-day)'];
+  tk.forEach(t=>L.push(`- ${t.off!=null&&c.date&&t.date?('D'+(diffDays(c.date,t.date)>=0?'+':'')+diffDays(c.date,t.date)):'D?'} ${t.title}${t.who?' ('+t.who+')':''} [${t.gubun}]${t.gubun==='필수'&&t.basis?' 근거: '+t.basis:''}`));
+  const must=tk.filter(t=>t.gubun==='필수');L.push('','2. 반드시 지켜야 하는 일(근거 확인됨)');if(must.length)must.forEach(t=>L.push(`- ${t.title}: ${t.basis}`));else L.push('- 근거를 적은 필수 항목이 없어요. [확인 필요]');
+  const unk=tk.filter(t=>t.gubun==='필수 여부 확인 필요');if(unk.length){L.push('','3. 필수 여부를 확인해야 하는 일');unk.forEach(t=>L.push('- '+t.title))}
+  L.push('','4. 담당자에게 물었어요');L.push('가장 시간이 많이 걸린 일: '+(S.h[0]||'[확인 필요]'));L.push('피했으면 하는 실수: '+(S.h[1]||'[확인 필요]'));L.push('내년에 바꿀 점: '+(S.h[2]||'[확인 필요]'));
+  const memo=tk.filter(t=>t.memo);if(memo.length){L.push('','5. 메모');memo.forEach(t=>L.push(`- ${t.title}: ${t.memo}`))}
+  L.push('','※ 날짜와 금액은 입력한 값만 적었고, 입력하지 않은 값은 [확인 필요]로 남겼습니다. 공문·규정은 매년 바뀔 수 있으니 올해 공문으로 다시 확인하세요.');return L.join('\n')}
+$('#hMk').onclick=()=>{$('#hOut').textContent=handoff()};
+$('#hCopy').onclick=()=>{$('#hMk').click();copyText(handoff())};
+$('#hDl').onclick=()=>{download((S.cur.name||'인수인계서')+'_인수인계서.txt',handoff())};
+$('#hJson').onclick=()=>download((S.cur.name||'행사')+'_저장.json',JSON.stringify({cur:S.cur,h:S.h}),'application/json');
+$('#hLoad').onclick=async()=>{const f=await pickFile('.json');if(!f)return;try{const o=JSON.parse(await readFileText(f));const old=o.cur;const L=['[작년과 비교] '+(old.name||''),''];const names=new Set(S.cur.tasks.map(t=>t.title));const on=new Set(old.tasks.map(t=>t.title));
+  L.push('올해 새로 생긴 일:');S.cur.tasks.filter(t=>!on.has(t.title)).forEach(t=>L.push('- '+t.title));L.push('','작년에만 있던 일(올해 빠졌는지 확인):');old.tasks.filter(t=>!names.has(t.title)).forEach(t=>L.push('- '+t.title));L.push('','작년 인수인계 답변:','시간이 많이 걸린 일: '+(o.h[0]||'-'),'피할 실수: '+(o.h[1]||'-'),'바꿀 점: '+(o.h[2]||'-'));$('#hOut').textContent=L.join('\n')}catch(e){toast('파일을 읽지 못했어요')}};
+$('#aiMk').onclick=()=>{const c=S.cur;copyText(`[기본 정보]\n행사·업무: ${c.name||'[확인 필요]'}\n행사일: ${c.date?kdateY(c.date):'[확인 필요]'}\n할 일(날짜순):\n`+c.tasks.slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(t=>`- ${t.date?kdate(t.date):'[확인 필요]'} ${t.title} / 담당 역할: ${t.who?'있음':'미정'} / 구분: ${t.gubun}`).join('\n')+'\n\n요청: 위 일정에서 빠진 일, 순서가 이상한 곳, 근거 확인이 필요한 곳을 알려 주세요. 날짜와 금액을 지어내지 말고 모르면 [확인 필요]로 적어 주세요.')};
+function renderAll(){renderTasks();renderAllTab();renderRoles();renderChk()}
+renderAll();document.body.append(footer());
+</script></body></html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학력평가 분석·재지도 도구 · 달보드레쌤</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<style>:root{--bg:#fdf8f3;--card:#ffffff;--ink:#2b2f45;--muted:#6b7089;--line:#eadfd3;--peach:#ffd9c7;--mint:#cdeede;--sky:#d3e7fb;--lav:#e3dbf7;--yel:#fff1b8;--pink:#fcd9e4;--acc:#5a67d8;--acc-d:#3f4bb3;--ok:#2f8f5b;--warn:#b7791f;--bad:#d1495b;--radius:14px;--shadow:0 1px 2px rgba(60,50,40,.06),0 8px 22px -14px rgba(60,50,40,.3)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR",sans-serif;font-size:15.5px;line-height:1.65}
+h1,h2,h3,h4{font-family:"Jua","Gowun Dodum","Malgun Gothic",sans-serif;font-weight:400;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,var(--peach),var(--pink) 55%,var(--lav));border-radius:20px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+.hero h1{font-size:clamp(24px,4.2vw,34px)}
+.hero p{color:#4c5070;margin-top:4px;font-size:14.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:19px;margin-bottom:8px}
+.card h3{font-size:16.5px;margin:10px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.top{align-items:flex-start}
+.grow{flex:1 1 220px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--muted);font-weight:700}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{border:1px solid #d9cdbf;background:#fff;border-radius:10px;padding:8px 10px;min-height:40px;width:100%;color:var(--ink)}
+textarea{resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #9fa8f5;outline-offset:1px}
+.btn{border:1px solid #cfc3b5;background:#fff;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:#faf3ea}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:var(--acc-d)}
+.btn.g{background:var(--mint);border-color:#b3dcc8}
+.btn.d{background:#fff0f0;border-color:#f2c4c8;color:#a1303d}
+.btn.sm{min-height:32px;padding:3px 10px;font-size:13.5px}
+.note{color:var(--muted);font-size:13.5px}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;background:var(--lav)}
+.tag.ok{background:#d8f1e3;color:#1f6b42}.tag.warn{background:var(--yel);color:#7a5200}.tag.bad{background:#fde0e3;color:#a1303d}.tag.sky{background:var(--sky);color:#25507e}
+.box{border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--yel);font-size:14.5px}
+.box.info{background:var(--sky)}.box.ok{background:#d8f1e3}.box.bad{background:#fde0e3}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#f6ede2;position:sticky;top:0;font-weight:700}
+.scroll{overflow:auto;max-height:70vh;border-radius:10px}
+.bar{height:10px;border-radius:6px;background:#eee3d6;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.red i{background:var(--bad)}.bar.org i{background:#e8913a}.bar.grn i{background:var(--ok)}
+.foot{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+dialog{border:none;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:min(620px,94vw);width:100%}
+dialog::backdrop{background:rgba(40,35,55,.45)}
+#printRoot{display:none}
+@media print{
+  body.printing>*:not(#printRoot){display:none!important}
+  body.printing #printRoot{display:block}
+  body.printing{background:#fff;font-size:12pt}
+  @page{size:A4;margin:0}
+}
+@media (max-width:560px){.wrap{padding:10px 10px 50px}.card{padding:12px}}
+
+.tabs button{padding:7px 12px;font-size:14px}
+table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3px 6px;font-size:13.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.lo{background:#fde0e3}.mid{background:#fff6d6}.hi{background:#e2f5ea}
+.cardx{border:1px solid var(--line);border-left:8px solid var(--peach);border-radius:12px;background:#fff;padding:12px 14px;margin:8px 0}
+.cardx.red{border-left-color:#f08a9a}.cardx.org{border-left-color:#f2b36b}.cardx.yel{border-left-color:#f1d675}
+.chip{display:inline-block;background:var(--lav);border-radius:999px;padding:0 9px;margin:1px;font-size:13px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:110px}
+.hist div{flex:1;background:var(--sky);border-radius:6px 6px 0 0;position:relative;min-height:2px}
+.hist div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px}
+.hist+.lab{display:flex;gap:4px}.hist+.lab span{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.prev{background:#e8e2da;border-radius:12px;padding:12px;overflow:auto;max-height:560px}
+.prev .pgs{display:flex;flex-wrap:wrap;gap:10px}
+.prev .pgw{width:calc(210mm*.42);height:calc(297mm*.42);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);overflow:hidden}
+.prev .pgw .pg{transform:scale(.42);transform-origin:0 0}
+/* 학습지 쪽 */
+.pg{width:210mm;height:297mm;box-sizing:border-box;padding:16mm 16mm 14mm;position:relative;overflow:hidden;font-family:"Gowun Dodum","Malgun Gothic",sans-serif;color:#2b2f45;background:#fff;page-break-after:always;break-after:page}
+.pg h1{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400;font-size:30pt;text-align:center;margin:60mm 0 8mm;line-height:1.35}
+.pg .sub{text-align:center;font-size:15pt;color:#555}
+.pg .no{margin:22mm auto 0;width:70mm;border:2px solid #2b2f45;border-radius:10px;padding:8mm;text-align:center;font-size:20pt}
+.pg .blk{border:1.5px solid #bdb2a5;border-radius:10px;padding:5mm 6mm;margin-bottom:5mm;height:50mm;overflow:hidden}
+.pg .blk .hd{display:flex;justify-content:space-between;font-size:13pt;margin-bottom:2mm}
+.pg .blk .hd b{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400;font-size:14.5pt}
+.pg .blk .cn{font-size:11.5pt;line-height:1.5;min-height:12mm}
+.pg .blk .ln{border-bottom:1px dashed #bbb;height:7mm}
+.pg .foot2{position:absolute;left:16mm;right:16mm;bottom:10mm;display:flex;align-items:center;gap:6px;font-size:10.5pt;border-top:1px solid #ccc;padding-top:3mm}
+.pg .foot2 .sg{width:20mm;height:8mm;border:1px solid #888;border-radius:4px}
+.pg .foot2 .cr{margin-left:auto;font-size:9pt;color:#888}
+.pg table{border-collapse:collapse;width:100%;font-size:13pt}
+.pg td,.pg th{border:1px solid #555;padding:3mm 4mm;text-align:center}
+</style></head>
+<body><div class="wrap">
+<div class="hero"><h1>학력평가 분석·재지도 도구</h1><p>정답표와 학생 답안을 넣으면 문항 분석, 단원별 재지도 카드, 학생별 학습지, 개인 성적표까지 만들어요. 학생 이름은 쓰지 않고 번호만 써요.</p></div>
+<div class="box info">입력한 자료는 이 브라우저 안에만 저장돼요(서버로 가지 않아요). 다른 컴퓨터에서 쓰려면 [저장·AI] 탭에서 파일로 내려받으세요. 먼저 <button class="btn sm" id="loadSample">예시 데이터로 체험하기</button> 를 눌러 보면 쉬워요.</div>
+<div class="tabs" role="tablist"><button data-id="set">1 정답·설정</button><button data-id="ans">2 학생 답안</button><button data-id="sum">3 요약</button><button data-id="item">4 문항 분석</button><button data-id="unit">5 단원·유형</button><button data-id="card">6 재지도 카드</button><button data-id="ws">7 학습지</button><button data-id="rep">8 성적표</button><button data-id="sav">9 저장·AI</button></div>
+
+<section class="panel" id="p-set">
+<div class="card"><h2>평가 정보</h2><div class="row top"><label class="f grow">학급·평가 이름<input type="text" id="exName" placeholder="예: 6학년 5반 2학기 학력평가"></label><label class="f">약한 단원 기준(정답률 %)<input type="number" id="thr" value="70" min="10" max="100" style="width:110px"></label></div></div>
+<div class="card"><h2>과목</h2><div class="row" id="subTabs"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="newSub" placeholder="과목 이름 (예: 사회)" style="max-width:200px"><button class="btn" id="addSub">과목 추가</button></div>
+<div id="subBody" style="margin-top:10px"></div></div>
+</section>
+
+<section class="panel" id="p-ans"><div class="card"><h2>학생 답안 넣기</h2><div class="row"><label class="f">과목<select id="ansSub"></select></label><span class="note" id="ansInfo"></span></div>
+<p class="note">엑셀에서 복사해 붙여 넣어요. 한 줄에 한 학생, 첫 칸은 <b>번호</b>, 다음부터 문항 순서대로 학생이 고른 번호(1~5)예요. <b>번호 뒤에 "3142531..."처럼 붙여 쓴 한 칸</b>도 읽어요. 안 쓴 문항은 빈칸이나 0으로 둬요.</p>
+<textarea id="ansPaste" rows="9" placeholder="1&#9;3&#9;1&#9;4&#9;2 ..."></textarea>
+<div class="row" style="margin-top:8px"><button class="btn p" id="ansApply">이 과목 답안 반영</button><button class="btn d" id="ansClear">이 과목 답안 지우기</button></div>
+<div class="scroll" style="margin-top:10px"><table class="t" id="ansT"></table></div></div></section>
+
+<section class="panel" id="p-sum"><div id="sumBody"></div></section>
+<section class="panel" id="p-item"><div class="card"><div class="row"><label class="f">과목<select id="itSub"></select></label><button class="btn" id="itCsv" style="margin-top:20px">CSV</button></div>
+<p class="note">정답률이 낮을수록 어려운 문항이에요. <b>변별도</b>는 상위 27%와 하위 27%의 정답률 차이예요(0.3 이상이면 잘 가르는 문항, 0 이하면 문항이나 정답을 다시 확인). <b>매력적 오답</b>은 정답보다 많이 고른 오답이에요.</p>
+<div class="scroll"><table class="t" id="itT"></table></div></div></section>
+<section class="panel" id="p-unit"><div class="card"><div class="row"><label class="f">과목<select id="unSub"></select></label></div><div id="unBody"></div></div></section>
+<section class="panel" id="p-card"><div class="card"><div class="row"><h2 class="grow">재지도 카드(학급 단위)</h2><label class="f">과목<select id="cdSub"></select></label><button class="btn" id="cdPrint" style="margin-top:20px">인쇄</button><button class="btn" id="cdCopy" style="margin-top:20px">글로 복사</button></div>
+<p class="note">교사용 카드예요. 지도 방법은 가볍게 제안만 하고, 실제 지도는 선생님이 정해요. 대상 학생은 단원 문항 절반 이상을 틀린 번호예요.</p><div id="cdBody"></div></div></section>
+
+<section class="panel" id="p-ws"><div class="card"><h2>학생별 학습지</h2>
+<p class="note">구성: 표지 → 뒷면 빈 쪽 → 학습 쪽 → (쪽수가 홀수면 빈 쪽 추가). 양면 인쇄하면 학생마다 홀수 쪽에서 시작해요. 문제 본문이나 학생이 고른 답은 넣지 않고 <b>문항 번호와 핵심 개념</b>만 담아요. 학습 쪽 아래에는 읽은 날 서명칸 5개가 있어요.</p>
+<div class="row top"><label class="f grow">표지 제목<input type="text" id="wsTitle" value="성장을 위한 나만의 꼼꼼 학습 리스트"></label><label class="f">표지 부제<input type="text" id="wsSub" value="6학년 학력평가 다시 보기"></label></div>
+<div class="row" style="margin-top:6px"><label class="btn"><input type="checkbox" id="wsCredit" checked> 쪽 아래에 "달보드레쌤 제작" 표시</label><label class="btn"><input type="checkbox" id="wsPerf" checked> 모두 맞힌 과목은 칭찬 문구</label>
+<label class="f">미리 볼 학생<select id="wsStu"></select></label><button class="btn p" id="wsPrintOne" style="margin-top:20px">이 학생만 인쇄</button><button class="btn p" id="wsPrintAll" style="margin-top:20px">전체 인쇄</button></div>
+<p class="note" id="wsInfo"></p><div class="prev"><div class="pgs" id="wsPrev"></div></div></div></section>
+
+<section class="panel" id="p-rep"><div class="card"><h2>개인 성적표</h2><p class="note">성적표에는 영어처럼 "성적표만" 표시한 과목도 들어가요. 학부모 확인란이 있어요.</p>
+<div class="row"><label class="btn"><input type="checkbox" id="rpAvg" checked> 학급 평균 표시</label><label class="btn"><input type="checkbox" id="rpRank"> 석차 표시(기본 끔)</label><label class="f grow">안내 문구<input type="text" id="rpMsg" value="열심히 노력한 결과예요. 가정에서 한 번 읽어 주시고 확인란에 서명해 주세요."></label></div>
+<div class="row" style="margin-top:8px"><button class="btn p" id="rpPrint">전체 인쇄(한 명 한 쪽)</button><button class="btn" id="rpTsv">점수표 복사(엑셀용)</button><button class="btn" id="rpCsv">점수표 CSV</button></div>
+<div class="scroll" style="margin-top:10px"><table class="t" id="rpT"></table></div></div></section>
+
+<section class="panel" id="p-sav"><div class="card"><h2>저장·불러오기</h2><div class="row"><button class="btn" id="svJson">파일로 내려받기(.json)</button><button class="btn" id="ldJson">파일 불러오기</button><button class="btn d" id="svClr">전체 지우기</button></div></div>
+<div class="card"><h2>복습 설명 채우기(AI 요청문)</h2><p class="note">학습지에 넣을 "핵심 개념 설명"을 AI(웍스 등)에게 쓰게 하고 싶을 때, 아래 요청문을 복사해 보내세요. 학생 정보는 들어가지 않아요. AI가 쓴 설명은 선생님이 꼭 읽고 고친 뒤 [정답·설정]의 메모 칸에 붙여 넣으세요.</p>
+<div class="row"><label class="f">과목<select id="aiSub"></select></label><button class="btn p" id="aiMk" style="margin-top:20px">요청문 복사</button></div></div></section>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v)}kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let _tt;function toast(m){let t=$('#toast');if(!t){t=h('div',{id:'toast',role:'status'});document.body.append(t)}t.textContent=m;t.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg||'복사했습니다')}
+function download(name,text,mime){const b=new Blob([text],{type:mime||'text/plain;charset=utf-8'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function downloadCSV(name,rows){const q=v=>{v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};download(name,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function toTSV(rows){return rows.map(r=>r.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
+const pad=n=>String(n).padStart(2,'0');
+function todayKST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function nowKST(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value%24;return{h:g('hour'),m:g('minute'),s:g('second')}}
+const parseYMD=s=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
+const fmtYMD=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const addDays=(s,n)=>fmtYMD(parseYMD(s)+n*864e5);
+const diffDays=(a,b)=>Math.round((parseYMD(b)-parseYMD(a))/864e5);
+const WD=['일','월','화','수','목','금','토'];
+const wdOf=s=>WD[new Date(parseYMD(s)).getUTCDay()];
+const kdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[2]}. ${+m[3]}.(${wdOf(s)})`:(s||'')};
+const kdateY=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[1]}. ${+m[2]}. ${+m[3]}.(${wdOf(s)})`:(s||'')};
+function setupTabs(root){const bs=$$('.tabs button',root),ps=$$('.panel',root);function go(i){bs.forEach((b,j)=>b.setAttribute('aria-selected',String(i===j)));ps.forEach((p,j)=>p.classList.toggle('on',i===j))}bs.forEach((b,i)=>b.addEventListener('click',()=>{go(i);try{history.replaceState(null,'','#'+(b.dataset.id||i))}catch(e){}}));const hash=location.hash.slice(1);let i0=bs.findIndex(b=>b.dataset.id===hash);go(i0<0?0:i0);return go}
+function printHTML(html,css){let r=$('#printRoot');if(!r){r=h('div',{id:'printRoot'});document.body.append(r)}r.innerHTML=(css?'<style>'+css+'</style>':'')+html;document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');r.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}if(!/Chrome|Safari/.test(navigator.userAgent))done()},60)}
+function readFileText(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file,'utf-8')})}
+function pickFile(accept){return new Promise(res=>{const i=h('input',{type:'file',accept:accept||'*'});i.onchange=()=>res(i.files[0]||null);i.click()})}
+function footer(){return h('p',{class:'foot'},'달보드레쌤 제작 · 비상업적으로 자유롭게 사용·수정·배포할 수 있어요 · 입력한 내용은 이 브라우저 안에서만 처리되고 저장됩니다.')}
+function shuffle(a){a=a.slice();const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function randInt(n){const r=new Uint32Array(1);crypto.getRandomValues(r);return r[0]%n}
+
+const KEY='exam.v1';
+let S=store.get(KEY,null)||{name:'',thr:70,subs:[],cur:0,wsTitle:'',wsSub:''};
+const save=()=>store.set(KEY,S);const go=setupTabs(document);
+const DEFTYPE=['지식·이해','적용','추론','자료해석'];
+function newSub(name,n,rep){return{name,repOnly:!!rep,items:Array.from({length:n||20},(_,i)=>({no:i+1,key:'',pts:4,unit:'',type:'',concept:'',memo:''})),stu:[]}}
+function sub(){return S.subs[S.cur]}
+function analysisSubs(){return S.subs.filter(s=>!s.repOnly&&s.items.some(i=>i.key)&&s.stu.length)}
+/* 정답 해석 */
+function parseKey(k){return String(k||'').split(/[\s,\/]+/).filter(Boolean).flatMap(t=>(t.length>1&&/^[1-5]+$/.test(t))?t.split(''):[t])}
+function parseStuAns(tok){tok=String(tok||'').trim();return tok==='0'?'':tok}
+/* 계산 */
+function compute(s){
+  const n=s.stu.length,items=s.items;const keys=items.map(i=>parseKey(i.key));
+  const rows=s.stu.map(st=>{let sc=0,tot=0;const ok=items.map((it,i)=>{tot+=+it.pts||0;const c=keys[i].length&&keys[i].includes(st.a[i]||'');if(c)sc+=+it.pts||0;return !!c});return{no:st.no,a:st.a,ok,sc,tot}});
+  const order=rows.slice().sort((a,b)=>b.sc-a.sc);order.forEach((r,i)=>{r.rank=i&&order[i-1].sc===r.sc?order[i-1].rank:i+1});
+  const k27=Math.max(1,Math.round(n*0.27));const up=order.slice(0,k27),lo=order.slice(n-k27);
+  const st=items.map((it,i)=>{const cnt={'1':0,'2':0,'3':0,'4':0,'5':0,'':0};rows.forEach(r=>{const a=r.a[i]||'';cnt[a in cnt?a:'']++});const c=rows.filter(r=>r.ok[i]).length;const rate=n?c/n:0;
+    const uR=up.filter(r=>r.ok[i]).length/k27,lR=lo.filter(r=>r.ok[i]).length/k27;
+    let top=null,tv=0;['1','2','3','4','5'].forEach(k=>{if(!keys[i].includes(k)&&cnt[k]>tv){tv=cnt[k];top=k}});
+    return{it,rate,c,cnt,disc:uR-lR,top,topRate:n?tv/n:0,attract:top&&tv/n>=0.2&&tv>c*0.9}});
+  const total=rows[0]?rows[0].tot:0;const avg=n?rows.reduce((a,r)=>a+r.sc,0)/n:0;
+  return{rows,order,st,n,avg,total}}
+function unitsOf(s,c){const m=new Map();s.items.forEach((it,i)=>{const u=it.unit||'(단원 미입력)';if(!m.has(u))m.set(u,[]);m.get(u).push(i)});return[...m].map(([u,idx])=>{const rate=idx.reduce((a,i)=>a+c.st[i].rate,0)/idx.length;
+  const stuWeak=c.rows.filter(r=>idx.filter(i=>!r.ok[i]).length>=Math.ceil(idx.length/2)).map(r=>r.no);return{u,idx,rate,stuWeak}})}
+function typesOf(s,c){const m=new Map();s.items.forEach((it,i)=>{const u=it.type||'(유형 미입력)';if(!m.has(u))m.set(u,[]);m.get(u).push(i)});return[...m].map(([u,idx])=>({u,idx,rate:idx.reduce((a,i)=>a+c.st[i].rate,0)/idx.length}))}
+const pc=x=>Math.round(x*100);
+const rateCls=x=>x<.5?'lo':x<.7?'mid':'hi';
+function selOpts(el){const cur=el.value;el.innerHTML='';S.subs.forEach((s,i)=>el.append(h('option',{value:i},s.name+(s.repOnly?' (성적표만)':''))));if(cur&&S.subs[cur])el.value=cur;else el.value=S.cur}
+/* ===== 1 설정 ===== */
+$('#exName').value=S.name;$('#thr').value=S.thr;$('#exName').oninput=e=>{S.name=e.target.value;save()};$('#thr').onchange=e=>{S.thr=+e.target.value||70;save();renderAll()};
+$('#addSub').onclick=()=>{const n=$('#newSub').value.trim();if(!n)return;S.subs.push(newSub(n,20));S.cur=S.subs.length-1;$('#newSub').value='';save();renderAll()};
+function renderSet(){
+  const T=$('#subTabs');T.innerHTML='';S.subs.forEach((s,i)=>T.append(h('button',{class:'btn'+(i===S.cur?' p':''),onclick:()=>{S.cur=i;save();renderAll()}},s.name)));
+  const B=$('#subBody');B.innerHTML='';const s=sub();if(!s){B.append(h('p',{class:'note'},'과목을 추가하거나 예시 데이터를 불러오세요.'));return}
+  B.append(h('div',{class:'row'},h('label',{class:'f'},'과목 이름',h('input',{type:'text',value:s.name,onchange:e=>{s.name=e.target.value||s.name;save();renderAll()}})),
+    h('label',{class:'f'},'문항 수',h('input',{type:'number',value:s.items.length,min:1,max:60,style:'width:90px',onchange:e=>{const n=Math.max(1,Math.min(60,+e.target.value||1));while(s.items.length<n)s.items.push({no:s.items.length+1,key:'',pts:4,unit:'',type:'',concept:'',memo:''});s.items.length=n;s.stu.forEach(x=>x.a.length=n);save();renderAll()}})),
+    h('label',{class:'btn',style:'margin-top:20px'},h('input',{type:'checkbox',checked:s.repOnly,onchange:e=>{s.repOnly=e.target.checked;save();renderAll()}}),' 성적표에만 반영(분석·학습지 제외)'),
+    h('button',{class:'btn d sm',style:'margin-top:20px',onclick:()=>{if(confirm(s.name+' 과목을 지울까요?')){S.subs.splice(S.cur,1);S.cur=0;save();renderAll()}}},'과목 삭제')));
+  B.append(h('div',{class:'box'},'정답 칸: 정답이 둘 이상 인정이면 <b>3,5</b> 처럼 쉼표나 슬래시로 쓰세요(둘 중 하나면 정답). 예) 사회 12번 정답 3,5 / 과학 15번 3,4 …'.replace(/<\/?b>/g,'')));
+  const bulk=h('textarea',{rows:3,placeholder:'정답만 한꺼번에: 3 1 4 2 5 …  (공백·쉼표 구분. 복수 정답은 3/5 처럼)'});B.append(bulk,h('button',{class:'btn sm',style:'margin:4px 0 8px',onclick:()=>{const t=bulk.value.trim().split(/[\s,]+/).filter(Boolean);t.forEach((k,i)=>{if(s.items[i])s.items[i].key=k.replace(/-/g,'/')});save();renderSet()}},'정답 한꺼번에 넣기'));
+  const tb=h('table',{class:'t'},h('tr',null,...['번호','정답','배점','단원','유형','핵심 개념(학습지에 표시)','복습 설명 메모'].map(x=>h('th',null,x))));
+  const inp=(it,k,w,ph,type)=>h('td',null,h('input',{type:type||'text',value:it[k],placeholder:ph||'',style:w?'width:'+w:'',onchange:e=>{it[k]=type==='number'?(+e.target.value||0):e.target.value;save()}}));
+  s.items.forEach(it=>{const dl=h('td',null,h('input',{type:'text',value:it.type,list:'typeList',onchange:e=>{it.type=e.target.value;save()}}));tb.append(h('tr',null,h('td',null,it.no),inp(it,'key','70px','3'),inp(it,'pts','60px','','number'),inp(it,'unit','130px','예: 3단원'),dl,h('td',null,h('textarea',{rows:1,onchange:e=>{it.concept=e.target.value;save()}},it.concept)),h('td',null,h('textarea',{rows:1,onchange:e=>{it.memo=e.target.value;save()}},it.memo))))});
+  B.append(h('datalist',{id:'typeList'},...DEFTYPE.map(x=>h('option',{value:x}))),h('div',{class:'scroll'},tb));
+}
+/* ===== 2 학생 답안 ===== */
+$('#ansSub').onchange=()=>{renderAns()};
+function renderAns(){const el=$('#ansSub');selOpts(el);const s=S.subs[el.value||0];const T=$('#ansT');T.innerHTML='';if(!s){$('#ansInfo').textContent='';return}
+  $('#ansInfo').textContent=`문항 ${s.items.length}개 · 반영된 학생 ${s.stu.length}명`;
+  const hd=h('tr',null,h('th',null,'번호'),...s.items.map(i=>h('th',null,i.no)));T.append(hd);s.stu.forEach(st=>T.append(h('tr',null,h('td',null,st.no),...st.a.map((a,i)=>{const ok=parseKey(s.items[i].key).includes(a);return h('td',{class:s.items[i].key?(ok?'hi':'lo'):''},a||'·')}))))}
+$('#ansApply').onclick=()=>{const s=S.subs[$('#ansSub').value||0];if(!s)return;const rows=$('#ansPaste').value.split('\n').map(l=>l.replace(/\r/g,'')).filter(l=>l.trim());const out=[];const warn=[];
+  rows.forEach(l=>{let tk=l.split(/\t|,/).map(x=>x.trim());if(tk.length<2)tk=l.trim().split(/\s+/);const no=(tk[0]||'').replace(/\D/g,'');if(!no)return;let a=tk.slice(1);if(a.length===1&&a[0].length>1)a=a[0].split('');a=a.map(parseStuAns);if(a.length<s.items.length)warn.push(no+'번');while(a.length<s.items.length)a.push('');a.length=s.items.length;out.push({no:+no,a})});
+  if(!out.length){toast('읽을 수 있는 줄이 없어요');return}out.sort((x,y)=>x.no-y.no);s.stu=out;save();renderAll();toast(out.length+'명 반영'+(warn.length?' · 답이 모자란 학생: '+warn.slice(0,5).join(', '):''))};
+$('#ansClear').onclick=()=>{const s=S.subs[$('#ansSub').value||0];if(s&&confirm('답안을 지울까요?')){s.stu=[];save();renderAll()}};
+/* ===== 3 요약 ===== */
+function renderSum(){const B=$('#sumBody');B.innerHTML='';const subs=S.subs.filter(s=>s.stu.length&&s.items.some(i=>i.key));if(!subs.length){B.append(h('div',{class:'card'},h('p',{class:'note'},'정답과 학생 답안을 넣으면 요약이 나와요.')));return}
+  const tbl=h('table',{class:'t'},h('tr',null,...['과목','응시','만점','평균','최고','최저','어려운 문항(정답률 50% 미만)'].map(x=>h('th',null,x))));
+  subs.forEach(s=>{const c=compute(s);const sc=c.rows.map(r=>r.sc);const hard=c.st.filter(x=>x.rate<.5&&x.it.key).map(x=>x.it.no+'번('+pc(x.rate)+'%)');tbl.append(h('tr',null,h('td',null,h('b',null,s.name),s.repOnly?h('span',{class:'tag',style:'margin-left:4px'},'성적표만'):null),h('td',{class:'num'},c.n),h('td',{class:'num'},c.total),h('td',{class:'num'},c.avg.toFixed(1)),h('td',{class:'num'},Math.max(...sc)),h('td',{class:'num'},Math.min(...sc)),h('td',null,hard.join(', ')||'-')))});
+  B.append(h('div',{class:'card'},h('h2',null,'과목별 요약'),h('div',{class:'scroll'},tbl)));
+  subs.forEach(s=>{const c=compute(s);const bins=Array(10).fill(0);c.rows.forEach(r=>{const b=Math.min(9,Math.floor(r.sc/c.total*10));bins[b]++});const mx=Math.max(...bins,1);
+    B.append(h('div',{class:'card'},h('h3',null,s.name+' 점수 분포(10% 구간)'),h('div',{class:'hist'},...bins.map(v=>h('div',{style:`height:${v/mx*100}%`},h('span',null,v)))),h('div',{class:'lab'},...bins.map((_,i)=>h('span',null,i*10+'~')))))});
+  const tb=h('table',{class:'t'},h('tr',null,h('th',null,'번호'),...subs.map(s=>h('th',null,s.name)),h('th',null,'분석 과목 합계')));
+  const nos=[...new Set(subs.flatMap(s=>s.stu.map(x=>x.no)))].sort((a,b)=>a-b);const cs=subs.map(s=>compute(s));
+  nos.forEach(no=>{let sum=0;tb.append(h('tr',null,h('td',null,no),...subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);if(r&&!s.repOnly)sum+=r.sc;return h('td',{class:'num '+(r?rateCls(r.sc/r.tot):'')},r?r.sc:'-')}),h('td',{class:'num'},sum)))});
+  B.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',{class:'grow'},'학생별 점수(교사용)'),h('button',{class:'btn sm',onclick:()=>copyText(toTSV([['번호',...subs.map(s=>s.name),'분석과목 합계'],...nos.map(no=>{let sum=0;return[no,...subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);if(r&&!s.repOnly)sum+=r.sc;return r?r.sc:''}),sum]})]))},'복사')),h('div',{class:'scroll'},tb)))}
+/* ===== 4 문항 ===== */
+$('#itSub').onchange=renderItems;
+function renderItems(){const el=$('#itSub');selOpts(el);const s=S.subs[el.value||0];const T=$('#itT');T.innerHTML='';if(!s||!s.stu.length||!s.items.some(i=>i.key)){T.innerHTML='<tr><td>정답과 답안을 먼저 넣어 주세요.</td></tr>';return}
+  const c=compute(s);T.append(h('tr',null,...['번호','단원','유형','정답','정답률','①','②','③','④','⑤','무응답','변별도','메모'].map(x=>h('th',null,x))));
+  c.st.forEach(x=>{const k=parseKey(x.it.key);T.append(h('tr',null,h('td',null,x.it.no),h('td',null,x.it.unit),h('td',null,x.it.type),h('td',null,x.it.key),h('td',{class:'num '+rateCls(x.rate)},pc(x.rate)+'%'),
+    ...['1','2','3','4','5'].map(a=>h('td',{class:'num'+(k.includes(a)?' hi':x.top===a&&x.attract?' lo':'')},x.cnt[a])),h('td',{class:'num'},x.cnt['']),h('td',{class:'num '+(x.disc<=0?'lo':x.disc<.3?'mid':'hi')},x.disc.toFixed(2)),
+    h('td',null,x.attract?h('span',{class:'tag bad'},'매력적 오답 '+x.top+'번'):null,x.disc<=0?h('span',{class:'tag warn'},'정답·문항 확인'):null)))})}
+$('#itCsv').onclick=()=>{const s=S.subs[$('#itSub').value||0];if(!s)return;const c=compute(s);downloadCSV(s.name+'_문항분석.csv',[['번호','단원','유형','정답','정답률(%)','1','2','3','4','5','무응답','변별도'],...c.st.map(x=>[x.it.no,x.it.unit,x.it.type,x.it.key,pc(x.rate),x.cnt['1'],x.cnt['2'],x.cnt['3'],x.cnt['4'],x.cnt['5'],x.cnt[''],x.disc.toFixed(2)])])};
+/* ===== 5 단원 ===== */
+$('#unSub').onchange=renderUnits;
+function bar(rate){return h('div',{class:'bar '+(rate<.5?'red':rate<.7?'org':'grn')},h('i',{style:'width:'+pc(rate)+'%'}))}
+function renderUnits(){const el=$('#unSub');selOpts(el);const s=S.subs[el.value||0];const B=$('#unBody');B.innerHTML='';if(!s||!s.stu.length||!s.items.some(i=>i.key)){B.append(h('p',{class:'note'},'정답과 답안을 먼저 넣어 주세요.'));return}
+  const c=compute(s);[['단원별',unitsOf(s,c)],['유형별',typesOf(s,c)]].forEach(([t,arr])=>{const T=h('table',{class:'t'},h('tr',null,...[t.slice(0,2),'문항','정답률',''].map(x=>h('th',null,x))));arr.sort((a,b)=>a.rate-b.rate).forEach(u=>T.append(h('tr',null,h('td',null,u.u),h('td',null,u.idx.map(i=>s.items[i].no).join(', ')),h('td',{class:'num'},pc(u.rate)+'%'),h('td',{style:'min-width:140px'},bar(u.rate)))));B.append(h('h3',null,t),h('div',{class:'scroll'},T))})}
+/* ===== 6 카드 ===== */
+$('#cdSub').onchange=renderCards;
+function advice(rate){return rate<.4?'핵심 개념을 쉬운 예시부터 다시 설명하고, 소집단 보충 시간을 잡아 보세요.':rate<.6?'개념 확인 질문으로 시작하고, 많이 고른 오답을 짚어 이유를 말해 보게 하세요.':'짧은 확인 문제 몇 개로 점검하고 필요한 학생만 개별 지도하세요.'}
+function cardData(s){const c=compute(s);return unitsOf(s,c).filter(u=>u.rate<S.thr/100).sort((a,b)=>a.rate-b.rate).map(u=>{const wrong=u.idx.map(i=>({no:s.items[i].no,rate:c.st[i].rate,top:c.st[i].attract?c.st[i].top:null,concept:s.items[i].concept,memo:s.items[i].memo})).sort((a,b)=>a.rate-b.rate);return{u,wrong,concepts:[...new Set(wrong.map(w=>w.concept).filter(Boolean))],level:u.rate<.5?'red':u.rate<.6?'org':'yel'}})}
+function renderCards(){const el=$('#cdSub');selOpts(el);const s=S.subs[el.value||0];const B=$('#cdBody');B.innerHTML='';if(!s||!s.stu.length||!s.items.some(i=>i.key)){B.append(h('p',{class:'note'},'정답과 답안을 먼저 넣어 주세요.'));return}
+  const cd=cardData(s);if(!cd.length){B.append(h('div',{class:'box ok'},`정답률이 ${S.thr}% 아래인 단원이 없어요. 잘했어요!`));return}
+  cd.forEach(d=>B.append(h('div',{class:'cardx '+d.level},h('div',{class:'row'},h('b',{class:'grow'},`${s.name} · ${d.u.u}`),h('span',{class:'tag '+(d.level==='red'?'bad':'warn')},'정답률 '+pc(d.u.rate)+'%')),
+    h('div',null,'다시 볼 문항: ',...d.wrong.map(w=>h('span',{class:'chip'},w.no+'번 '+pc(w.rate)+'%'+(w.top?' (오답 '+w.top+'번 쏠림)':'')))),
+    d.concepts.length?h('div',null,'핵심 개념: '+d.concepts.join(' / ')):h('div',{class:'note'},'핵심 개념 칸이 비어 있어요([정답·설정]에서 채워 보세요).'),
+    h('div',null,'대상 학생(번호): ',d.u.stuWeak.length?d.u.stuWeak.map(n=>h('span',{class:'chip'},n)):'없음'),
+    h('div',null,'제안: '+advice(d.u.rate)))))}
+function cardsText(s){return cardData(s).map(d=>`■ ${s.name} · ${d.u.u} (정답률 ${pc(d.u.rate)}%)\n- 다시 볼 문항: ${d.wrong.map(w=>w.no+'번').join(', ')}\n- 핵심 개념: ${d.concepts.join(' / ')||'[입력 필요]'}\n- 대상 학생: ${d.u.stuWeak.join(', ')||'없음'}\n- 제안: ${advice(d.u.rate)}`).join('\n\n')}
+$('#cdCopy').onclick=()=>{const s=S.subs[$('#cdSub').value||0];if(s)copyText(cardsText(s))};
+$('#cdPrint').onclick=()=>{const s=S.subs[$('#cdSub').value||0];if(!s)return;const cd=cardData(s);printHTML('<div style="padding:15mm;font-family:Malgun Gothic,sans-serif;font-size:11pt;line-height:1.6"><h2>'+esc(S.name||'')+' '+esc(s.name)+' 재지도 카드</h2>'+cd.map(d=>`<div style="border:1px solid #555;border-radius:6px;padding:8px 10px;margin:8px 0;page-break-inside:avoid"><b>${esc(d.u.u)}</b> (정답률 ${pc(d.u.rate)}%)<br>다시 볼 문항: ${d.wrong.map(w=>w.no+'번').join(', ')}<br>핵심 개념: ${esc(d.concepts.join(' / ')||'[입력 필요]')}<br>대상 학생: ${d.u.stuWeak.join(', ')||'없음'}<br>제안: ${esc(advice(d.u.rate))}</div>`).join('')+'</div>')};
+/* ===== 7 학습지 ===== */
+function studentPages(no){
+  const A=analysisSubs();const blocks=[];let perfect=[];
+  A.forEach(s=>{const c=compute(s);const r=c.rows.find(x=>x.no===no);if(!r)return;const wrongIdx=s.items.map((_,i)=>i).filter(i=>s.items[i].key&&!r.ok[i]);if(!wrongIdx.length){perfect.push(s.name);return}
+    const m=new Map();wrongIdx.forEach(i=>{const u=s.items[i].unit||'(단원)';if(!m.has(u))m.set(u,[]);m.get(u).push(i)});
+    m.forEach((idx,u)=>blocks.push({sub:s.name,u,nos:idx.map(i=>s.items[i].no),concepts:[...new Set(idx.map(i=>s.items[i].concept).filter(Boolean))],memos:[...new Set(idx.map(i=>s.items[i].memo).filter(Boolean))]}))});
+  const credit=$('#wsCredit').checked?'<span class="cr">달보드레쌤 제작</span>':'';
+  const foot=`<div class="foot2">읽은 날 서명 ${'<span class="sg"></span>'.repeat(5)}${credit}</div>`;
+  const pages=[];
+  pages.push(`<div class="pg"><h1>${esc($('#wsTitle').value)}</h1><div class="sub">${esc($('#wsSub').value)}</div><div class="no">번호 ${no}</div></div>`);
+  pages.push('<div class="pg"></div>');
+  const blkHtml=b=>`<div class="blk"><div class="hd"><b>${esc(b.sub)} · ${esc(b.u)}</b><span>다시 볼 문항 ${b.nos.map(n=>n+'번').join(', ')}</span></div><div class="cn">${b.concepts.length?'<b>핵심 개념</b> '+esc(b.concepts.join(' / ')):'<span style="color:#999">핵심 개념을 교과서에서 찾아 적어 보세요.</span>'}${b.memos.length?'<br>'+esc(b.memos.join(' '))+'':''}</div><div class="ln"></div><div class="ln"></div></div>`;
+  if(!blocks.length){pages.push(`<div class="pg"><h1 style="margin-top:40mm">모두 잘했어요!</h1><div class="sub">${perfect.length?esc(perfect.join(', '))+' 과목에서 틀린 문항이 없어요.':'다시 볼 문항이 없어요.'}<br>배운 내용을 친구에게 설명해 보는 것도 좋아요.</div>${foot}</div>`)}
+  else for(let i=0;i<blocks.length;i+=4){const part=blocks.slice(i,i+4);pages.push(`<div class="pg"><div style="font-size:12pt;margin-bottom:5mm;color:#666">번호 ${no} · 다시 보기 ${Math.floor(i/4)+1}</div>${part.map(blkHtml).join('')}${foot}</div>`)}
+  if(pages.length%2)pages.push('<div class="pg"></div>');
+  return pages}
+function renderWs(){const el=$('#wsStu');const cur=el.value;el.innerHTML='';const nos=[...new Set(analysisSubs().flatMap(s=>s.stu.map(x=>x.no)))].sort((a,b)=>a-b);nos.forEach(n=>el.append(h('option',{value:n},n+'번')));if(cur&&nos.includes(+cur))el.value=cur;
+  const P=$('#wsPrev');P.innerHTML='';if(!nos.length){$('#wsInfo').textContent='정답과 답안을 먼저 넣어 주세요(성적표만 과목은 제외돼요).';return}
+  const pages=studentPages(+el.value);$('#wsInfo').textContent=`${el.value}번 학생: 총 ${pages.length}쪽(표지, 빈 뒷면 포함) · 전체 ${nos.length}명 약 ${nos.reduce((a,n)=>a+studentPages(n).length,0)}쪽`;pages.forEach(p=>P.append(h('div',{class:'pgw',html:p})))}
+['wsTitle','wsSub'].forEach(id=>{$('#'+id).oninput=e=>{S[id]=e.target.value;save();renderWs()}});if(S.wsTitle)$('#wsTitle').value=S.wsTitle;if(S.wsSub)$('#wsSub').value=S.wsSub;
+$('#wsStu').onchange=renderWs;$('#wsCredit').onchange=renderWs;
+const PRCSS='@page{size:A4;margin:0}';
+$('#wsPrintOne').onclick=()=>printHTML(studentPages(+$('#wsStu').value).join(''),PRCSS);
+$('#wsPrintAll').onclick=()=>{const nos=[...new Set(analysisSubs().flatMap(s=>s.stu.map(x=>x.no)))].sort((a,b)=>a-b);if(!nos.length)return;printHTML(nos.flatMap(studentPages).join(''),PRCSS)};
+/* ===== 8 성적표 ===== */
+function reportData(){const subs=S.subs.filter(s=>s.stu.length&&s.items.some(i=>i.key));const cs=subs.map(s=>compute(s));const nos=[...new Set(subs.flatMap(s=>s.stu.map(x=>x.no)))].sort((a,b)=>a-b);return{subs,cs,nos}}
+function renderRep(){const {subs,cs,nos}=reportData();const T=$('#rpT');T.innerHTML='';if(!subs.length){T.innerHTML='<tr><td>정답과 답안을 먼저 넣어 주세요.</td></tr>';return}
+  T.append(h('tr',null,h('th',null,'번호'),...subs.map(s=>h('th',null,s.name+(s.repOnly?'*':'')))));nos.forEach(no=>T.append(h('tr',null,h('td',null,no),...subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);return h('td',{class:'num'},r?r.sc+'/'+r.tot:'-')}))));
+  T.append(h('tr',null,h('td',null,h('b',null,'평균')),...cs.map(c=>h('td',{class:'num'},c.avg.toFixed(1)))))}
+function reportPages(){const {subs,cs,nos}=reportData();const showAvg=$('#rpAvg').checked,showRank=$('#rpRank').checked,msg=esc($('#rpMsg').value);
+  return nos.map(no=>`<div class="pg"><h1 style="margin-top:10mm;font-size:24pt">${esc(S.name||'학력평가')} 개인 성적표</h1><div class="sub" style="margin-bottom:10mm">번호 ${no}</div>
+  <table><tr><th>과목</th><th>내 점수</th>${showAvg?'<th>학급 평균</th>':''}${showRank?'<th>석차</th>':''}</tr>${subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);return`<tr><td>${esc(s.name)}</td><td>${r?r.sc+' / '+r.tot:'-'}</td>${showAvg?`<td>${cs[k].avg.toFixed(1)}</td>`:''}${showRank?`<td>${r?r.rank+'등':'-'}</td>`:''}</tr>`}).join('')}</table>
+  <p style="margin:12mm 0;font-size:13pt;line-height:1.7">${msg}</p><table style="width:100%"><tr><th style="width:30mm">학부모 확인</th><td style="height:18mm;text-align:right;padding-right:10mm">(서명)</td></tr></table>${$('#wsCredit').checked?'<div class="foot2"><span class="cr">달보드레쌤 제작</span></div>':''}</div>`)}
+$('#rpPrint').onclick=()=>{const p=reportPages();if(!p.length)return;printHTML(p.join(''),PRCSS)};
+['rpAvg','rpRank'].forEach(id=>$('#'+id).onchange=()=>{});
+$('#rpTsv').onclick=()=>{const {subs,cs,nos}=reportData();copyText(toTSV([['번호',...subs.map(s=>s.name)],...nos.map(no=>[no,...subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);return r?r.sc:''})])]))};
+$('#rpCsv').onclick=()=>{const {subs,cs,nos}=reportData();downloadCSV('점수표.csv',[['번호',...subs.map(s=>s.name)],...nos.map(no=>[no,...subs.map((s,k)=>{const r=cs[k].rows.find(x=>x.no===no);return r?r.sc:''})])])};
+/* ===== 9 저장 ===== */
+$('#svJson').onclick=()=>download('학력평가분석_저장.json',JSON.stringify(S),'application/json');
+$('#ldJson').onclick=async()=>{const f=await pickFile('.json');if(!f)return;try{const o=JSON.parse(await readFileText(f));if(!o.subs)throw 0;S=o;save();location.reload()}catch(e){toast('파일을 읽지 못했어요')}};
+$('#svClr').onclick=()=>{if(confirm('저장된 자료를 모두 지울까요?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+$('#aiSub').onchange=()=>{};
+$('#aiMk').onclick=()=>{const s=S.subs[$('#aiSub').value||0];if(!s)return;const rows=s.items.map(i=>`${i.no}번 | ${i.unit||'[단원]'} | ${i.type||''} | ${i.concept||'[핵심 개념 미입력]'}`).join('\n');
+  copyText(`초등 6학년 ${s.name} 학력평가의 문항별 핵심 개념을 학생용 복습 설명으로 써 주세요.\n규칙: 문제 본문이나 정답을 쓰지 않습니다. 문항마다 2~3문장, 6학년이 읽을 수 있는 쉬운 말로, 교과서 개념을 정확하게 설명합니다. 확실하지 않은 내용은 [확인 필요]로 표시합니다. 학생 이름이나 점수는 쓰지 않습니다.\n출력은 "번호 | 복습 설명" 한 줄씩.\n\n[번호 | 단원 | 유형 | 핵심 개념]\n${rows}`)};
+/* ===== 예시 ===== */
+$('#loadSample').onclick=()=>{if(S.subs.length&&!confirm('지금 자료를 예시 데이터로 바꿀까요?'))return;let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const mk=(name,units,types,rep)=>{const s=newSub(name,20,rep);s.items.forEach((it,i)=>{it.key=String(1+Math.floor(rnd()*5));it.unit=units[Math.floor(i/(20/units.length))];it.type=types[i%types.length];it.concept=rep?'':`${it.unit} 핵심 개념 ${i+1}`});
+    const diff=s.items.map((_,i)=>0.35+rnd()*0.55);for(let n=1;n<=27;n++){const ab=0.2+rnd()*0.7;const a=s.items.map((it,i)=>{const p=Math.min(.97,Math.max(.1,diff[i]*0.5+ab*0.55));if(rnd()<p)return it.key;let w;do{w=String(1+Math.floor(rnd()*5))}while(w===it.key);return w});s.stu.push({no:n,a})}return s};
+  const so=mk('사회',['1단원','2단원','3단원','4단원'],DEFTYPE,false);so.items[11].key='3,5';const sc=mk('과학',['1단원','2단원','3단원','4단원'],DEFTYPE,false);sc.items[14].key=sc.items[14].key+',3';const en=mk('영어',['듣기','읽기'],['이해'],true);
+  S={name:'예시 6학년 학력평가',thr:70,subs:[so,sc,en],cur:0,wsTitle:'',wsSub:''};save();location.reload()};
+function renderAll(){renderSet();renderAns();renderSum();renderItems();renderUnits();renderCards();renderWs();renderRep();selOpts($('#aiSub'))}
+renderAll();document.body.append(footer());
+</script></body></html>
