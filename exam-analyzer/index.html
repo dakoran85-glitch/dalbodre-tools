@@ -90,14 +90,83 @@ table.t td input,table.t td select,table.t td textarea{min-height:32px;padding:3
 .pg .foot2 .cr{margin-left:auto;font-size:9pt;color:#888}
 .pg table{border-collapse:collapse;width:100%;font-size:13pt}
 .pg td,.pg th{border:1px solid #555;padding:3mm 4mm;text-align:center}
+.help{background:#fff8e6;border:1px solid #f1dfb0;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14.5px;line-height:1.7}
+.help summary{cursor:pointer;font-weight:700}.help ul,.help ol{margin:6px 0 2px 20px;padding:0}
+.stepcard{display:grid;grid-template-columns:44px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.stepcard .n{width:40px;height:40px;border-radius:50%;background:var(--peach);display:grid;place-items:center;font-family:"Jua",sans-serif;font-size:20px}
+.stepcard h3{margin:0 0 2px}.stepcard p{margin:2px 0;font-size:14.5px}
+.faq summary{cursor:pointer;font-weight:700;padding:6px 0}.faq details{border-bottom:1px solid var(--line)}.faq p{margin:2px 0 10px;font-size:14.5px;line-height:1.7}
+.ex{background:#f4f0ff;border-radius:10px;padding:8px 12px;font-size:13.5px;font-family:inherit;white-space:pre-wrap;line-height:1.6}
 </style></head>
 <body><div class="wrap">
 <div class="hero"><h1>학력평가 분석·재지도 도구</h1><p>정답표와 학생 답안을 넣으면 문항 분석, 단원별 재지도 카드, 학생별 학습지, 개인 성적표까지 만들어요. 학생 이름은 쓰지 않고 번호만 써요.</p></div>
 <div class="box info">입력한 자료는 이 브라우저 안에만 저장돼요(서버로 가지 않아요). 다른 컴퓨터에서 쓰려면 [저장·AI] 탭에서 파일로 내려받으세요. 먼저 <button class="btn sm" id="loadSample">예시 데이터로 체험하기</button> 를 눌러 보면 쉬워요.</div>
-<div class="tabs" role="tablist"><button data-id="ai">AI로 한 번에 입력</button><button data-id="set">1 정답·설정</button><button data-id="ans">2 학생 답안</button><button data-id="sum">3 요약</button><button data-id="item">4 문항 분석</button><button data-id="unit">5 단원·유형</button><button data-id="card">6 재지도 카드</button><button data-id="ws">7 학습지</button><button data-id="rep">8 성적표</button><button data-id="sav">9 저장·AI</button></div>
+<div class="tabs" role="tablist"><button data-id="guide">사용 안내</button><button data-id="ai">AI로 한 번에 입력</button><button data-id="set">1 정답·설정</button><button data-id="ans">2 학생 답안</button><button data-id="sum">3 요약</button><button data-id="item">4 문항 분석</button><button data-id="unit">5 단원·유형</button><button data-id="card">6 재지도 카드</button><button data-id="ws">7 학습지</button><button data-id="rep">8 성적표</button><button data-id="sav">9 저장·AI</button></div>
+
+<section class="panel" id="p-guide">
+<div class="card"><h2>처음 쓰시는 선생님께</h2>
+<p>이 도구는 <b>학력평가 결과를 넣으면</b>, 어떤 문항·단원을 아이들이 어려워했는지 분석하고, <b>다시 가르칠 내용(재지도 카드)</b>과 <b>학생마다 다른 복습 학습지</b>, <b>개인 성적표</b>까지 만들어 줘요. 로그인은 필요 없고, 입력한 내용은 지금 쓰는 브라우저에만 저장돼요. 학생 이름은 쓰지 않고 <b>번호</b>만 써요.</p>
+<p class="note">먼저 한번 체험해 보고 싶다면: <button class="btn sm" data-goto="__sample">예시 데이터로 체험하기</button> 를 누르고 위쪽 탭을 차례로 눌러 보세요. (지금 넣어 둔 자료가 있으면 바뀌기 전에 한 번 물어봐요.)</p></div>
+
+<div class="card"><h2>전체 흐름(5단계)</h2>
+<div class="stepcard"><div class="n">1</div><div><h3>자료 넣기 — 두 가지 방법 중 하나</h3>
+<p><b>방법 A. AI에게 맡기기(추천)</b>: [AI로 한 번에 입력] 탭에서 요청문을 복사해 웍스 같은 AI에게 주고, 정답표와 학생 답안(사진·스캔·엑셀)을 함께 보여 주세요. AI가 만들어 준 CSV 파일을 그대로 올리면 끝나요.</p>
+<p><b>방법 B. 직접 넣기</b>: [1 정답·설정]에서 정답표를 넣고, [2 학생 답안]에 엑셀에서 복사한 답안을 붙여 넣어요.</p>
+<p><button class="btn sm" data-goto="ai">AI로 한 번에 입력 열기</button> <button class="btn sm" data-goto="set">직접 입력 열기</button></p></div></div>
+<div class="stepcard"><div class="n">2</div><div><h3>읽은 결과 확인하기</h3><p>파일을 올리면 반영하기 전에 "과목, 문항 수, 학생 수"와 경고가 먼저 보여요. 숫자가 맞는지만 확인하고 [분석에 반영하기]를 누르세요. 경고가 있으면 그 줄만 고치면 돼요.</p></div></div>
+<div class="stepcard"><div class="n">3</div><div><h3>어디가 어려웠는지 보기</h3><p>[3 요약] 평균과 어려운 문항, [4 문항 분석] 문항별 정답률과 선택지 분포, [5 단원·유형] 단원별 정답률을 볼 수 있어요.</p></div></div>
+<div class="stepcard"><div class="n">4</div><div><h3>다시 가르칠 내용 정하기</h3><p>[6 재지도 카드]는 정답률이 낮은 단원마다 "다시 볼 문항, 핵심 개념, 대상 학생 번호, 지도 제안"을 한 장씩 만들어 줘요. 인쇄하거나 글로 복사할 수 있어요.</p></div></div>
+<div class="stepcard"><div class="n">5</div><div><h3>학생에게 나눠 줄 자료 만들기</h3><p>[7 학습지]는 학생마다 틀린 문항을 단원별로 묶은 복습 학습지(표지 포함, 양면 인쇄용), [8 성적표]는 학부모 확인란이 있는 개인 성적표예요.</p></div></div></div>
+
+<div class="card"><h2>탭별로 알아 두면 좋은 점</h2>
+<details class="help" open><summary>[1 정답·설정] 정답표 넣기</summary><ul>
+<li>과목 이름을 적고 [과목 추가]를 눌러요. 문항 수를 바꾸면 표 줄이 늘고 줄어요.</li>
+<li><b>정답만 먼저 한꺼번에</b> 넣으려면 "3 1 4 2 5 …"처럼 적고 [정답 한꺼번에 넣기]를 눌러요.</li>
+<li>정답이 두 개 이상 인정되는 문항은 <b>3,5</b>(3번 또는 5번이면 정답)처럼 적어요.</li>
+<li><b>단원, 유형, 핵심 개념</b>을 채워 두면 단원 분석과 학습지가 훨씬 좋아져요. 핵심 개념은 학습지에 그대로 인쇄돼요.</li>
+<li>영어처럼 성적표에만 넣을 과목은 "성적표에만 반영"을 체크하세요. 분석과 학습지에서는 빠지고 성적표에는 들어가요.</li></ul></details>
+<details class="help"><summary>[2 학생 답안] 엑셀에서 붙여 넣기</summary><ul>
+<li>엑셀에서 <b>번호 열 + 문항 열들</b>을 드래그해 복사하고, 칸에 붙여 넣은 뒤 [반영]을 눌러요.</li>
+<li>한 줄이 학생 한 명이에요. 안 쓴 문항은 빈칸이나 0으로 두세요.</li>
+<li>번호 뒤에 "3142531…"처럼 답을 붙여 쓴 한 칸도 읽어요.</li>
+<li>아래 표에서 맞은 칸은 초록, 틀린 칸은 분홍으로 보여요.</li></ul>
+<div class="ex">예) 엑셀에서 복사한 모양
+1   3  1  4  2  5
+2   3  2  4  5  5</div></details>
+<details class="help"><summary>[3 요약] 숫자 읽는 법</summary><ul>
+<li><b>평균·최고·최저</b>는 과목별 점수예요. 분포 막대는 점수를 10% 구간으로 나눈 학생 수예요.</li>
+<li>"어려운 문항"은 정답률이 50% 아래인 문항이에요.</li>
+<li>학생별 점수표는 교사용이에요. [복사]를 눌러 엑셀에 붙일 수 있어요.</li></ul></details>
+<details class="help"><summary>[4 문항 분석] 정답률, 변별도, 매력적 오답</summary><ul>
+<li><b>정답률</b>: 맞힌 학생 비율. 50% 미만이면 어려운 문항이에요(분홍).</li>
+<li><b>①~⑤ 칸</b>: 학생들이 고른 선택지 수예요. 초록은 정답, 분홍은 정답보다 많이 고른 오답이에요.</li>
+<li><b>매력적 오답</b>: 많은 학생이 오답 하나에 쏠렸다는 뜻이에요. 개념을 잘못 이해했을 가능성이 커서 재지도에서 먼저 짚어 볼 곳이에요.</li>
+<li><b>변별도</b>: 상위 학생과 하위 학생의 정답률 차이예요. 0.3 이상이면 잘 가르는 문항, <b>0 이하</b>면 정답이나 문항에 문제가 없는지 한 번 확인해 보세요.</li></ul></details>
+<details class="help"><summary>[5 단원·유형] 단원이 비어 있을 때</summary><ul><li>정답표의 단원·유형 칸을 채워야 표가 나뉘어요. 비어 있으면 "(단원 미입력)"으로 묶여요.</li><li>정답률이 낮은 단원이 위에 보여요.</li></ul></details>
+<details class="help"><summary>[6 재지도 카드] 사용법</summary><ul>
+<li>[1 정답·설정]의 <b>약한 단원 기준</b>(기본 70%) 아래인 단원만 카드가 만들어져요. 기준을 바꿔서 카드 수를 조절할 수 있어요.</li>
+<li><b>대상 학생</b>은 그 단원 문항의 절반 이상을 틀린 학생 번호예요. 서로 비교하려는 목적이 아니라 보충 지도 대상을 찾는 용도예요.</li>
+<li>"제안"은 가볍게 참고하는 문장이에요. 실제 지도 방법은 선생님이 정하세요.</li></ul></details>
+<details class="help"><summary>[7 학습지] 인쇄 방법(중요)</summary><ul>
+<li>구성: <b>표지 → 빈 뒷면 → 학습 쪽 → (쪽수가 홀수면 빈 쪽)</b>. 학생마다 쪽수가 짝수라서 <b>양면 인쇄</b>하면 모두 홀수 쪽에서 시작해요. 인쇄 후 학생별로 나누기 쉬워요.</li>
+<li>문제 본문과 학생이 고른 답은 <b>넣지 않아요</b>. 문항 번호와 핵심 개념만 있어서 학생이 집에 가져가도 시험 문제가 노출되지 않아요.</li>
+<li>인쇄 창에서 <b>용지 A4, 여백 없음(또는 기본), 배율 100%, 양면 인쇄(긴 가장자리)</b>로 설정하세요. 머리글·바닥글 옵션은 끄는 것이 깔끔해요.</li>
+<li>학습 쪽 아래의 서명칸 5개는 가정에서 읽은 날 확인하는 용도예요.</li>
+<li>먼저 [이 학생만 인쇄]로 한 장 뽑아 보고, 괜찮으면 [전체 인쇄]를 누르세요.</li></ul></details>
+<details class="help"><summary>[8 성적표] 석차를 보여 줘도 될까?</summary><ul><li>석차는 기본으로 꺼져 있어요. 학교 방침에 맞게 켜고 끄세요.</li><li>학부모 확인란에 서명을 받아 오도록 안내 문구를 고칠 수 있어요.</li></ul></details></div>
+
+<div class="card faq"><h2>자주 묻는 질문</h2>
+<details><summary>입력한 자료가 서버에 올라가나요?</summary><p>아니요. 모든 계산은 선생님 컴퓨터의 브라우저에서만 이루어지고, 같은 브라우저에만 저장돼요. 다른 컴퓨터로 옮기려면 [9 저장·AI]에서 파일로 내려받았다가 불러오세요.</p></details>
+<details><summary>AI가 만든 파일이 잘 안 읽혀요</summary><p>올리면 어떤 줄이 문제인지 알려 줘요. 흔한 경우는 ① 답이 1~5가 아닌 글자(예: "③")가 들어간 경우, ② 문항 수보다 답이 모자란 경우예요. AI에게 "경고 내용"을 그대로 알려 주면 고쳐 줘요. 줄 첫 칸이 평가, 과목, 정답, 답안 중 하나여야 해요.</p></details>
+<details><summary>학생 답안이 사진뿐이에요</summary><p>사진을 AI에게 주고 요청문대로 CSV를 만들게 하세요. AI가 틀리게 읽을 수 있으니, 처음에는 학생 3~5명만 시험해 보고 원본과 대조해 보세요. 읽기 어려운 칸은 비워 두라고 요청문에 이미 적혀 있어요.</p></details>
+<details><summary>복수 정답은 어떻게 쓰나요?</summary><p>정답 칸에 <b>3,5</b> 또는 <b>3/5</b>처럼 쓰면 3번이나 5번을 고른 학생을 모두 맞은 것으로 계산해요.</p></details>
+<details><summary>정답을 잘못 넣었는데 다시 계산되나요?</summary><p>네. [1 정답·설정]에서 정답을 고치면 요약, 분석, 카드, 학습지가 모두 새로 계산돼요.</p></details>
+<details><summary>과목을 더 추가하거나 평가를 새로 시작하려면?</summary><p>같은 이름의 과목은 덮어쓰고 다른 과목은 유지하는 방식으로 올릴 수 있어요. 완전히 새로 시작하려면 [9 저장·AI]의 "전체 지우기"를 누르세요(먼저 파일로 내려받아 두면 안전해요).</p></details>
+<details><summary>학습지에 "핵심 개념을 교과서에서 찾아 적어 보세요"라고 나와요</summary><p>정답표의 <b>핵심 개념</b> 칸이 비어 있다는 뜻이에요. 칸을 채우거나, [9 저장·AI]의 요청문으로 AI에게 복습 설명을 쓰게 한 뒤 선생님이 읽고 고쳐서 넣으세요.</p></details></div>
+</section>
 
 <section class="panel" id="p-ai">
-<div class="card"><h2>AI에게 입력시키고, 파일 하나로 올리기</h2>
+<div class="card"><details class="help" open><summary>이 탭 사용법(3단계)</summary><ol><li><b>요청문 복사</b>를 눌러 웍스 같은 AI 대화창에 붙여 넣어요.</li><li>같은 대화창에 <b>정답표와 학생 답안</b>(사진, 스캔, 엑셀)을 올리고 보내요. AI가 CSV를 만들어 줘요. 파일이 아니라 글로 주면 통째로 복사하면 돼요.</li><li>이 탭 아래에서 <b>파일 올리기</b>(또는 붙여 넣기) → 읽은 결과를 확인 → <b>분석에 반영하기</b>를 누르면 끝이에요.</li></ol><p class="note">AI가 답안을 잘못 읽을 수 있어요. 처음에는 학생 3~5명으로 시험하고 원본과 비교해 보세요. 반영 후 [2 학생 답안] 탭에서 칸별로 확인할 수 있어요.</p></details><h2>AI에게 입력시키고, 파일 하나로 올리기</h2>
 <p class="note">답을 하나씩 붙여 넣지 않아도 돼요. ① 아래 <b>요청문</b>을 웍스 같은 AI에게 주고 정답표와 학생 답안(사진, 스캔, 엑셀)을 함께 보여 주세요. ② AI가 이 도구의 양식에 맞춰 만든 <b>CSV 파일(또는 글)</b>을 받아서 ③ 여기에 올리면 분석·재지도 카드·학습지가 한 번에 만들어져요.</p>
 <div class="row"><button class="btn p" id="aiCopyPrompt">① AI 요청문 복사</button><button class="btn" id="aiDlTpl">양식 파일(예시 포함) 내려받기</button></div>
 <details style="margin-top:8px"><summary class="note" style="cursor:pointer">양식이 어떻게 생겼는지 보기</summary><pre id="aiSpec" style="white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px"></pre></details></div>
@@ -175,7 +244,7 @@ function randInt(n){const r=new Uint32Array(1);crypto.getRandomValues(r);return 
 
 const KEY='exam.v1';
 let S=store.get(KEY,null)||{name:'',thr:70,subs:[],cur:0,wsTitle:'',wsSub:''};
-const save=()=>store.set(KEY,S);const go=setupTabs(document);
+const save=()=>store.set(KEY,S);const go=setupTabs(document);const goId=id=>go($$('.tabs button').findIndex(b=>b.dataset.id===id));
 const DEFTYPE=['지식·이해','적용','추론','자료해석'];
 function newSub(name,n,rep){return{name,repOnly:!!rep,items:Array.from({length:n||20},(_,i)=>({no:i+1,key:'',pts:4,unit:'',type:'',concept:'',memo:''})),stu:[]}}
 function sub(){return S.subs[S.cur]}
@@ -384,7 +453,7 @@ function showImport(text){const R=$('#aiPrev');R.innerHTML='';let res;try{res=im
   else R.append(h('div',{class:'box ok'},'문제 없이 읽었어요.'));
   R.append(h('div',{class:'row'},h('label',{class:'btn'},h('input',{type:'checkbox',id:'impMerge',checked:true}),' 같은 이름의 과목만 덮어쓰고 다른 과목은 유지'),h('button',{class:'btn p',id:'impApply'},'분석에 반영하기')));
   $('#impApply').onclick=()=>{if(!pendingImp)return;const d=pendingImp;if($('#impMerge').checked&&S.subs.length){const m=new Map(S.subs.map(s=>[s.name,s]));d.subs.forEach(s=>m.set(s.name,s));S.subs=[...m.values()]}else S.subs=d.subs;
-    if(d.name)S.name=d.name;if(d.thr)S.thr=d.thr;S.cur=0;$('#exName').value=S.name;$('#thr').value=S.thr;save();pendingImp=null;renderAll();R.innerHTML='';toast('반영했어요');go(4)}}
+    if(d.name)S.name=d.name;if(d.thr)S.thr=d.thr;S.cur=0;$('#exName').value=S.name;$('#thr').value=S.thr;save();pendingImp=null;renderAll();R.innerHTML='';toast('반영했어요');goId('sum')}}
 $('#aiPick').onclick=async()=>{const f=await pickFile('.csv,.txt,.tsv,.json');if(!f)return;showImport(await readFileText(f))};
 $('#aiRead').onclick=()=>{const t=$('#aiPaste').value;if(!t.trim()){toast('붙여 넣을 글이 없어요');return}showImport(t)};
 
@@ -394,6 +463,7 @@ $('#loadSample').onclick=()=>{if(S.subs.length&&!confirm('지금 자료를 예�
     const diff=s.items.map((_,i)=>0.35+rnd()*0.55);for(let n=1;n<=27;n++){const ab=0.2+rnd()*0.7;const a=s.items.map((it,i)=>{const p=Math.min(.97,Math.max(.1,diff[i]*0.5+ab*0.55));if(rnd()<p)return it.key;let w;do{w=String(1+Math.floor(rnd()*5))}while(w===it.key);return w});s.stu.push({no:n,a})}return s};
   const so=mk('사회',['1단원','2단원','3단원','4단원'],DEFTYPE,false);so.items[11].key='3,5';const sc=mk('과학',['1단원','2단원','3단원','4단원'],DEFTYPE,false);sc.items[14].key=sc.items[14].key+',3';const en=mk('영어',['듣기','읽기'],['이해'],true);
   S={name:'예시 6학년 학력평가',thr:70,subs:[so,sc,en],cur:0,wsTitle:'',wsSub:''};save();location.reload()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const g=b.dataset.goto;if(g==='__sample'){$('#loadSample').click()}else goId(g)});
 function renderAll(){renderSet();renderAns();renderSum();renderItems();renderUnits();renderCards();renderWs();renderRep();selOpts($('#aiSub'))}
 renderAll();document.body.append(footer());
 </script></body></html>
