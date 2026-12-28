@@ -24,6 +24,11 @@ code{background:var(--lav);border-radius:6px;padding:1px 6px;font-size:.92em}
 .tag{display:inline-block;background:var(--mint);border-radius:999px;padding:2px 12px;font-size:13px;margin-right:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #eadff0;padding:6px 8px;text-align:left}th{background:var(--lav)}
 .hide{display:none}
+.mtab{display:flex;gap:6px;margin:6px 0 14px}.mtab button{flex:1;border:0;border-radius:16px;padding:12px 4px;font:inherit;font-weight:800;font-size:14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08)}.mtab button.on{background:var(--pink)}
+.phone{max-width:400px;margin:0 auto;border:6px solid #e9dcf5;border-radius:28px;overflow:hidden;background:#fff}.phone iframe{display:block;width:100%;height:620px;border:0}
+.pc{border:4px solid #e9dcf5;border-radius:18px;overflow:hidden;background:#fff}.pc iframe{display:block;width:100%;height:640px;border:0}
+.pin{display:inline-block;background:#fff4c9;border-radius:12px;padding:4px 12px;font-weight:800;font-size:18px;letter-spacing:2px}
+.rs{border:0;background:#eee;border-radius:12px;padding:6px 12px;font:inherit;cursor:pointer}
 footer{text-align:center;color:var(--soft);font-size:13px;margin-top:24px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:700}
 </style></head><body><div class="w">
@@ -38,6 +43,22 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:700}
 <li>시작 날짜, 주 수, 학생 명단은 시트에서 바꿔요. 코드는 건드릴 필요 없어요.</li>
 </ul></div>
 
+<div class="mtab"><button id="m1" class="on">🧒 학생 화면 체험</button><button id="m2">👩‍🏫 교사 화면 체험</button><button id="m3">🛠 우리 반 버전 만들기</button></div>
+
+<div id="d1">
+<div class="card"><h2>🧒 학생이 보는 화면 체험</h2>
+<p>'달빛반(데모)' 학생 22명이 있어요. <b>아무 이름이나 눌러서</b> "안전 확인"과 "국외여행 알리기"를 직접 눌러 보세요. 진짜 시트가 아니라 이 페이지 안에서만 움직이니 마음껏 눌러도 돼요.</p>
+<div class="phone"><iframe id="f1" title="학생 화면 데모" loading="lazy"></iframe></div>
+<p style="font-size:13px;margin:10px 0 0">👉 눌러 본 뒤 <b>👩‍🏫 교사 화면 체험</b> 탭에 가면 방금 누른 것이 표에 나타나요.</p></div></div>
+
+<div id="d2" class="hide">
+<div class="card"><h2>👩‍🏫 선생님이 보는 화면 체험</h2>
+<p>이미 3주차까지 입력된 상태예요. 비밀번호는 <span class="pin">1234</span> 이에요. (데모라서 공개해요. 실제로는 앱을 만들 때 선생님만 아는 번호가 자동으로 정해져요.)</p>
+<div class="pc"><iframe id="f2" title="교사 화면 데모" loading="lazy"></iframe></div>
+<p style="font-size:13px;margin:10px 0 0">표에서 이번 주 안 누른 학생, 주차별 누른 횟수, 국외여행 알림을 한눈에 볼 수 있어요. 학생 화면 탭에서 누른 것도 반영돼요. <button class="rs" id="rs">↺ 데모 처음 상태로</button></p></div></div>
+
+<div id="d3" class="hide">
+<div class="card"><h2>🛠 우리 반 버전 만들기</h2><p>위 데모와 똑같은 앱을 선생님 반 명단으로 만들어요. <b>5~10분</b>이면 되고, <b>클로드(등) AI에게 도움받기</b>를 추천해요.</p></div>
 <div class="tab"><button id="t2" class="on">🤖 클로드(등)에게 도움받기</button><button id="t1">🛠 직접 만들기 (코드 복사)</button></div>
 
 <div id="p1" class="hide">
@@ -117,6 +138,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:700}
 <li>이 앱은 연락 확인을 돕는 도구예요. 연락이 안 되는 학생 보고·가정 방문 등은 학교 절차를 따르세요.</li>
 </ul></div>
 
+</div>
 <footer>달보드레쌤 제작 · 비상업 자유 수정·배포</footer>
 </div>
 <script>
@@ -137,6 +159,12 @@ async function copy(t,btn){
 }
 document.querySelectorAll('.cp[data-src]').forEach(b=>b.onclick=()=>copy(b.dataset.src==='code'?CODE:IDX,b));
 document.getElementById('cpPrompt').onclick=e=>copy(PROMPT,e.target);
+const M=['m1','m2','m3'],D=['d1','d2','d3'];
+function showM(k){M.forEach((m,i)=>{document.getElementById(m).className=i===k?'on':'';document.getElementById(D[i]).className=i===k?'':'hide'});
+ if(k===0&&!f1.src)f1.src='demo/';if(k===1&&!f2.src)f2.src='demo/?page=teacher';}
+M.forEach((m,i)=>document.getElementById(m).onclick=()=>showM(i));
+document.getElementById('rs').onclick=()=>{try{sessionStorage.removeItem('safetyDemoState_v1')}catch(e){}f1.src='demo/?r='+Date.now();f2.src='demo/?page=teacher&r='+Date.now();};
+showM(0);
 const t1=document.getElementById('t1'),t2=document.getElementById('t2');
 t1.onclick=()=>{t1.className='on';t2.className='';p1.className='';p2.className='hide'};
 t2.onclick=()=>{t2.className='on';t1.className='';p2.className='';p1.className='hide'};
