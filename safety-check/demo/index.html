@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ffd6e3;--pink2:#ff9fbd;--sky:#cfe9ff;--sky2:#7ec3f5;--mint:#d2f5e3;--mint2:#5fcf9f;--yellow:#fff3c4;--lav:#e6dcff;--ink:#5a4a5e;--soft:#8c7d90}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff0f5,#eaf6ff 55%,#eafaf2);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 60px}
+.wrap.wide{max-width:1000px}
+h1{margin:6px 0 2px;font-size:26px;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 14px;font-size:15px}
+.banner{background:var(--yellow);border-radius:20px;padding:12px 16px;text-align:center;margin-bottom:16px;box-shadow:0 4px 0 #f5e3a0}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.name{border:0;border-radius:18px;padding:14px 4px;font:inherit;font-size:18px;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .1s}
+.name:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.name:nth-child(4n+1){background:var(--pink)}.name:nth-child(4n+2){background:var(--sky)}.name:nth-child(4n+3){background:var(--mint)}.name:nth-child(4n){background:var(--lav)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.back{border:0;background:#fff;border-radius:14px;padding:8px 14px;font:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.hello{font-size:22px;flex:1;text-align:center}
+.card{background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(150,120,170,.15);border:3px solid transparent}
+.card.now{border-color:var(--pink2)}
+.card.lock{opacity:.6}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wk{font-size:19px}.rng{font-size:14px;color:var(--soft)}
+.badge{border-radius:999px;padding:4px 12px;font-size:14px}
+.b-ok{background:var(--mint);color:#2d8a62}.b-no{background:#ffe3e3;color:#c25b6b}.b-wait{background:#eee;color:#999}.b-now{background:var(--pink);color:#c2456f}
+.big{display:block;width:100%;margin-top:10px;border:0;border-radius:18px;padding:14px;font:inherit;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--pink2),#ff86a8);cursor:pointer;box-shadow:0 5px 0 #e2678a}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #e2678a}
+.big:disabled{opacity:.6}
+.log{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.log b{color:var(--ink)}
+.travel{background:var(--sky);color:#2b5f86;box-shadow:0 5px 0 #a9d2f0;margin:4px 0 16px}
+.travel:active{box-shadow:0 1px 0 #a9d2f0}
+.modal{position:fixed;inset:0;background:rgba(90,74,94,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.box{background:#fff;border-radius:24px;padding:20px;width:100%;max-width:400px}
+.box h2{margin:0 0 12px;font-size:21px}
+label{display:block;font-size:15px;margin:10px 0 4px;color:var(--soft)}
+input[type=text],input[type=date],input[type=password]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--lav);border-radius:14px;color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts button{flex:1;border:0;border-radius:14px;padding:12px;font:inherit;font-size:17px;cursor:pointer}
+.ok{background:var(--mint2);color:#fff}.cancel{background:#eee;color:#777}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:20;font-size:16px}
+.err{color:#c25b6b;margin-top:8px;font-size:15px;min-height:18px}
+.tvl{margin:6px 0 0;padding:8px 12px;background:var(--sky);border-radius:12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tdel{border:0;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px;background:#fff;color:#c25b6b;cursor:pointer}
+/* teacher */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{border-radius:20px;padding:12px;text-align:center;font-size:15px}
+.stat b{display:block;font-size:30px}
+.s1{background:var(--mint)}.s2{background:var(--pink)}.s3{background:var(--sky)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--pink);border-radius:999px;padding:4px 12px;font-size:15px}
+.scroll{overflow-x:auto;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(150,120,170,.15)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid #f1e8f3}
+th{background:var(--lav);position:sticky;top:0}
+th small{display:block;color:var(--soft);font-size:12px}
+td:first-child,th:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-left:12px;z-index:1}
+th:first-child{background:var(--lav)}
+.curcol{background:#fff8fb}
+.c-ok{background:var(--mint);border-radius:10px;display:inline-block;min-width:34px;padding:2px 6px;color:#2d8a62}
+.c-miss{background:var(--pink);border-radius:10px;display:inline-block;min-width:34px;padding:2px 6px;color:#c2456f}
+.c-past{background:#ffe9c7;border-radius:10px;display:inline-block;min-width:34px;padding:2px 6px;color:#b07a1d}
+.c-fut{color:#ccc}
+.sec{font-size:19px;margin:20px 0 8px}
+.tt td,.tt th{text-align:left}
+.tt td:first-child,.tt th:first-child{position:static}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">불러오는 중이에요… ☁️</p></div>
+<script>// ===== 데모용 가짜 서버 (실제 시트 없이 브라우저 안에서만 동작) =====
+(function(){
+const NAMES=['가온','나래','다솜','라온','마루','보라','새롬','서윤','아라','여울','하늘','한결','해든','별이','이든','소담','은결','도담','하람','유나','시온','예솔'];
+const PIN='1234', KEY='safetyDemoState_v1';
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const ts=d=>ymd(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
+const now=new Date(), mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)-14,12);
+const weeks=[];for(let i=0;i<7;i++){const s=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7*i,12),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6,12);weeks.push({idx:i,start:ymd(s),end:ymd(e)});}
+const CUR=2;
+function seed(){
+  let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  const log=[];
+  NAMES.forEach((n,i)=>{
+    for(let k=0;k<=CUR;k++){
+      const miss = k<CUR ? rnd()<0.07 : rnd()<0.28; // 이번 주는 일부만 눌렀어요
+      if(miss) continue;
+      const times = (k<CUR && rnd()<0.12) ? 2 : 1;
+      for(let t=0;t<times;t++){
+        const s=weeks[k].start.split('-').map(Number);
+        const d=new Date(s[0],s[1]-1,s[2]+Math.floor(rnd()*(k===CUR?Math.max(0,(now.getDay()+6)%7)+1:5)),8+Math.floor(rnd()*11),Math.floor(rnd()*60),Math.floor(rnd()*60));
+        if(d>now) d.setTime(now.getTime()-Math.floor(rnd()*3600000)-60000);
+        log.push([ts(d),n,k]);
+      }
+    }
+  });
+  const tr=(n,c,f,t,off)=>{const a=new Date(now.getFullYear(),now.getMonth(),now.getDate()-off,9,20,5);return [ts(a),n,c,ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+f,12)),ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+t,12))];};
+  return {log:log,travel:[tr('다솜','일본',12,18,3),tr('한결','미국',20,34,1)]};
+}
+let S;try{S=JSON.parse(sessionStorage.getItem(KEY));}catch(e){}
+if(!S){S=seed();}
+const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+save();
+const nowStr=()=>ts(new Date());
+function chk(n){n=String(n||'').trim();if(NAMES.indexOf(n)<0)throw new Error('명단에 없는 이름이에요.');return n;}
+function stu(n){const per=weeks.map(()=>[]);S.log.forEach(r=>{if(r[1]===n)per[r[2]].push(r[0]);});
+  return {name:n,per:per,travel:S.travel.filter(r=>r[1]===n).map(r=>({at:r[0],country:r[2],from:r[3],to:r[4]}))};}
+const api={
+  getInit:()=>({students:NAMES,weeks:weeks,current:CUR,today:ymd(now),test:false,title:'달빛반 (데모)'}),
+  getStudent:n=>stu(chk(n)),
+  checkIn:n=>{n=chk(n);S.log.push([nowStr(),n,CUR]);save();return stu(n);},
+  addTravel:(n,c,f,t)=>{n=chk(n);c=String(c||'').trim().slice(0,30);if(!c)throw new Error('국가를 적어 주세요.');
+    const re=/^\d{4}-\d{2}-\d{2}$/;if(!re.test(f)||!re.test(t))throw new Error('날짜를 골라 주세요.');if(t<f)throw new Error('귀국일이 출발일보다 빨라요.');
+    S.travel.push([nowStr(),n,c,f,t]);save();return stu(n);},
+  deleteTravel:(n,at)=>{n=chk(n);for(let i=S.travel.length-1;i>=0;i--){if(S.travel[i][0]===String(at)&&S.travel[i][1]===n){S.travel.splice(i,1);break;}}save();return stu(n);},
+  getDashboard:pin=>{
+    if(String(pin)!==PIN)throw new Error('비밀번호가 맞지 않아요. (데모 비밀번호: '+PIN+')');
+    const idx={};NAMES.forEach((n,i)=>idx[n]=i);
+    const counts=NAMES.map(()=>weeks.map(()=>0)),last=NAMES.map(()=>weeks.map(()=>''));
+    S.log.forEach(r=>{const i=idx[r[1]];counts[i][r[2]]++;last[i][r[2]]=r[0];});
+    return {students:NAMES,weeks:weeks,counts:counts,last:last,travel:S.travel.map(r=>({at:r[0],name:r[1],country:r[2],from:r[3],to:r[4]})).reverse(),current:CUR,today:ymd(now),title:'달빛반 (데모)'};}
+};
+window.google={script:{run:new Proxy({},{get:function(_,prop){
+  if(prop==='withSuccessHandler'||prop==='withFailureHandler'){return function(){return makeRunner(prop==='withSuccessHandler'?arguments[0]:null,prop==='withFailureHandler'?arguments[0]:null);};}
+  return makeRunner(null,null)[prop];}})}};
+function makeRunner(ok,no){
+  const o=new Proxy({},{get:function(_,prop){
+    if(prop==='withSuccessHandler')return f=>{ok=f;return o;};
+    if(prop==='withFailureHandler')return f=>{no=f;return o;};
+    return function(){const a=arguments;setTimeout(()=>{try{const v=api[prop].apply(null,a);ok&&ok(JSON.parse(JSON.stringify(v)));}catch(e){no&&no(e);}},150);};}});
+  return o;
+}
+})();
+</script>
+<script>
+const PAGE = (new URLSearchParams(location.search).get("page")||"student");
+const $app = document.getElementById('app');
+const run = (fn, ...args) => new Promise((ok, no) =>
+  google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(new Error((e && e.message || String(e)).replace(/^Error:\s*/, '')))) [fn](...args));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = ymd => { const p = ymd.split('-'); return (+p[1]) + '/' + (+p[2]); };
+const DOW = ['일','월','화','수','목','금','토'];
+function fmtTime(ts){ // 'yyyy-MM-dd HH:mm:ss'
+  const d = ts.slice(0,10).split('-').map(Number), t = ts.slice(11,16).split(':').map(Number);
+  const dow = DOW[new Date(d[0], d[1]-1, d[2]).getDay()];
+  const h = t[0], ap = h < 12 ? '오전' : '오후', h12 = h % 12 === 0 ? 12 : h % 12;
+  return md(ts.slice(0,10)) + '(' + dow + ') ' + ap + ' ' + h12 + ':' + String(t[1]).padStart(2,'0');
+}
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+let init, me, data;
+
+async function start(){
+  try { init = await run('getInit'); } catch(e){ $app.innerHTML = '<p class="sub">앗, 불러오지 못했어요 😢<br>' + esc(e.message) + '</p>'; return; }
+  PAGE === 'teacher' ? teacherLogin() : home();
+}
+
+// ---------- 학생 ----------
+function weekBanner(){
+  if (init.current < 0) {
+    const f = init.weeks[0];
+    return init.today < f.start ? `🌱 체크는 ${md(f.start)}부터 시작해요!` : '🎉 모든 체크 기간이 끝났어요. 고마워요!';
+  }
+  const w = init.weeks[init.current];
+  return `🌸 이번 주는 <b>${init.current+1}주차</b> (${md(w.start)} ~ ${md(w.end)})`;
+}
+function home(){
+  me = null;
+  $app.className = 'wrap';
+  $app.innerHTML = `<h1>🐰 주간 안전 체크 ☁️</h1><p class="sub">${esc(init.title)} · 내 이름을 눌러 주세요</p>
+    ${init.test ? '<div class="banner" style="background:#ffe3e3">🧪 테스트 모드예요 (선생님 설정 탭에서 끌 수 있어요)</div>' : ''}<div class="banner">${weekBanner()}</div><div class="names"></div>`;
+  const box = $app.querySelector('.names');
+  init.students.forEach(n => { const b = document.createElement('button'); b.className='name'; b.textContent=n; b.onclick=()=>openStudent(n); box.appendChild(b); });
+}
+async function openStudent(name){
+  me = name; $app.innerHTML = '<p class="sub">불러오는 중이에요… ☁️</p>';
+  try { data = await run('getStudent', name); render(); } catch(e){ toast(e.message); home(); }
+}
+function render(){
+  let h = `<div class="top"><button class="back" id="back">← 처음</button><div class="hello">🌷 ${esc(me)}</div><div style="width:70px"></div></div>
+    <div class="banner">${weekBanner()}</div>
+    <button class="big travel" id="trv">✈️ 국외여행 알리기</button>`;
+  if (data.travel.length) h += data.travel.map(t => `<div class="tvl"><span>✈️ ${esc(t.country)} · ${md(t.from)} ~ ${md(t.to)} 알림 완료</span><button class="tdel" data-at="${esc(t.at)}">삭제</button></div>`).join('') + '<div style="height:12px"></div>';
+  init.weeks.forEach((w, i) => {
+    const times = data.per[i], n = times.length, isNow = i === init.current, future = init.current >= 0 ? i > init.current : init.today < w.start;
+    const past = !isNow && !future;
+    let badge = n ? `<span class="badge b-ok">✅ ${n}번 확인</span>` : isNow ? '<span class="badge b-now">오늘 눌러요!</span>' : past ? '<span class="badge b-no">못 눌렀어요</span>' : '<span class="badge b-wait">아직이에요</span>';
+    h += `<div class="card ${isNow?'now':''} ${future?'lock':''}"><div class="row"><div><div class="wk">${i+1}주차</div><div class="rng">${md(w.start)} ~ ${md(w.end)}</div></div>${badge}</div>`;
+    if (n) h += `<p class="log">총 <b>${n}번</b> 눌렀어요<br>${times.map(t => '· ' + fmtTime(t)).join('<br>')}</p>`;
+    if (isNow) h += `<button class="big" data-ci="1">💗 안전 확인 누르기</button>`;
+    h += '</div>';
+  });
+  $app.innerHTML = h;
+  $app.querySelector('#back').onclick = home;
+  $app.querySelector('#trv').onclick = travelForm;
+  $app.querySelectorAll('.tdel').forEach(b => b.onclick = () => delTravel(b.dataset.at));
+  const ci = $app.querySelector('[data-ci]'); if (ci) ci.onclick = () => doCheck(ci);
+}
+async function doCheck(btn){
+  btn.disabled = true; btn.textContent = '저장 중… ☁️';
+  try { data = await run('checkIn', me); render(); toast('안전 확인 완료! 오늘도 안전하게 💗'); }
+  catch(e){ toast(e.message); btn.disabled = false; btn.textContent = '💗 안전 확인 누르기'; }
+}
+function travelForm(){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box"><h2>✈️ 국외여행 알리기</h2>
+    <label>가는 나라</label><input type="text" id="tc" maxlength="30" placeholder="예: 일본">
+    <label>출발일</label><input type="date" id="tf"><label>돌아오는 날</label><input type="date" id="tt">
+    <div class="err" id="te"></div>
+    <div class="acts"><button class="cancel" id="tx">취소</button><button class="ok" id="ts">알리기</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#tx').onclick = () => m.remove();
+  m.querySelector('#ts').onclick = async () => {
+    const b = m.querySelector('#ts'), er = m.querySelector('#te'); b.disabled = true; er.textContent = '';
+    try { data = await run('addTravel', me, m.querySelector('#tc').value, m.querySelector('#tf').value, m.querySelector('#tt').value); m.remove(); render(); toast('선생님께 알렸어요 ✈️'); }
+    catch(e){ er.textContent = e.message; b.disabled = false; }
+  };
+}
+
+function delTravel(at){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box"><h2>🗑 알림 삭제</h2><p>이 국외여행 알림을 삭제할까요?</p><div class="err" id="de"></div><div class="acts"><button class="cancel" id="dx">아니요</button><button class="ok" id="dy">삭제</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#dx').onclick = () => m.remove();
+  m.querySelector('#dy').onclick = async () => {
+    const b = m.querySelector('#dy'); b.disabled = true;
+    try { data = await run('deleteTravel', me, at); m.remove(); render(); toast('삭제했어요'); }
+    catch(e){ m.querySelector('#de').textContent = e.message; b.disabled = false; }
+  };
+}
+
+// ---------- 교사 ----------
+let pin = '';
+function teacherLogin(msg){
+  $app.className = 'wrap';
+  $app.innerHTML = `<h1>🔒 선생님 화면</h1><p class="sub">비밀번호를 입력해 주세요</p>
+    <div class="card"><input type="password" id="pw" autocomplete="off"><div class="err" id="pe">${esc(msg||'')}</div>
+    <button class="big" id="pg">들어가기</button></div>`;
+  const go = async () => { pin = $app.querySelector('#pw').value; await loadDash(); };
+  $app.querySelector('#pg').onclick = go;
+  $app.querySelector('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+async function loadDash(){
+  try { dash(await run('getDashboard', pin)); } catch(e){ teacherLogin(e.message); }
+}
+function dash(d){
+  $app.className = 'wrap wide';
+  const cur = d.current, N = d.students.length;
+  const missing = cur >= 0 ? d.students.filter((n,i) => !d.counts[i][cur]) : [];
+  const total = d.counts.map(r => r.reduce((a,b)=>a+b,0)).reduce((a,b)=>a+b,0);
+  let h = `<div class="top"><div class="hello" style="text-align:left">🐰 ${esc(d.title)} 안전 체크 현황</div><button class="back" id="rf">🔄 새로고침</button></div>
+  <div class="sum">
+    <div class="stat s1">이번 주 확인<b>${cur>=0 ? N-missing.length : '-'} / ${N}</b></div>
+    <div class="stat s2">이번 주 미확인<b>${cur>=0 ? missing.length : '-'}명</b></div>
+    <div class="stat s3">국외여행 알림<b>${d.travel.length}건</b></div></div>`;
+  h += `<div class="card"><div>${cur>=0 ? `${cur+1}주차 (${md(d.weeks[cur].start)}~${md(d.weeks[cur].end)}) 아직 안 누른 학생` : '지금은 체크 기간이 아니에요'}</div>`;
+  if (cur >= 0) h += `<div class="chips">${missing.length ? missing.map(n=>`<span class="chip">${esc(n)}</span>`).join('') : '<span class="badge b-ok">모두 확인했어요 🎉</span>'}</div>`;
+  h += '</div><div class="scroll"><table><thead><tr><th>이름</th>' +
+    d.weeks.map((w,i)=>`<th class="${i===cur?'curcol':''}">${i+1}주<small>${md(w.start)}</small></th>`).join('') + '</tr></thead><tbody>';
+  d.students.forEach((n,i) => {
+    h += `<tr><td>${esc(n)}</td>` + d.weeks.map((w,k) => {
+      const c = d.counts[i][k], isCur = k === cur, fut = cur >= 0 ? k > cur : d.today < w.start;
+      let cell = c ? `<span class="c-ok" title="${esc(d.last[i][k])}">✔${c>1?' '+c:''}</span>` : fut ? '<span class="c-fut">·</span>' : isCur ? '<span class="c-miss">!</span>' : '<span class="c-past">미</span>';
+      return `<td class="${isCur?'curcol':''}">${cell}</td>`;
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table></div><p class="rng" style="margin:6px 4px">✔ 숫자는 누른 횟수 · 칸에 마우스를 올리면 마지막으로 누른 시각이 보여요 · 미 = 기간이 지났는데 못 누름</p>';
+  h += '<div class="sec">✈️ 국외여행 알림</div>';
+  h += d.travel.length ? `<div class="scroll"><table class="tt"><thead><tr><th>이름</th><th>국가</th><th>출발</th><th>귀국</th><th>알린 시각</th></tr></thead><tbody>${d.travel.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.country)}</td><td>${md(t.from)}</td><td>${md(t.to)}</td><td>${esc(fmtTime(t.at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card">아직 알림이 없어요.</div>';
+  $app.innerHTML = h;
+  $app.querySelector('#rf').onclick = loadDash;
+}
+start();
+</script>
+</body>
+</html>
