@@ -39,6 +39,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.thumbs figure{margin:0;cursor:pointer;text-align:center;font-size:.8rem}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.5rem;display:block;border:2px solid transparent}.thumbs .won img{border-color:var(--gold)}.thumbs figure.won{border:0!important}
 #big{max-width:92vw;background:#241810;color:inherit;border:1px solid var(--gold);border-radius:.8rem;padding:.8rem;text-align:center}#big img{max-width:100%;max-height:60vh}#big p{white-space:pre-line}#big::backdrop{background:rgba(0,0,0,.8)}
 .see{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:.8rem}.opens{display:flex;gap:.4rem}.opens button{flex:1;font-size:.8rem}
+#egg{cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .entry{margin-top:.8rem}.del{display:block;width:100%;margin-top:.5rem;padding:.6rem;background:none;border:1px solid #b9685a;color:#e79a8a;border-radius:8px}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
 [hidden]{display:none!important}
@@ -121,7 +122,7 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
   <div id="hmsg" role="status"></div><div id="win"></div><div id="list"></div>
 </section>
 
-<footer>주최 실천교육교사모임 · 주관 김다정과 악기들 · 함께 파스텔브릿지<br>행사운영 이동민 · 공연기획 정종우</footer>
+<footer>주최 실천교육교사모임 · 주관 김다정과 악기들 · 함께 파스텔브릿지<br><span id="egg">행사운영 이동민</span> · 공연기획 정종우</footer>
 </main>
 <script>
 /* ───────── 여기만 고치면 됩니다 ───────── */
@@ -265,6 +266,11 @@ document.querySelectorAll('.open').forEach(b=>{b.onclick=async()=>{const k=b.dat
   try{await call({action:'open',kind:k,open:to,key:$('#key').value}); openLabel(k,to); $('#hmsg').textContent=k+(to?' 공개했어요.':' 닫았어요.');}
   catch(err){$('#hmsg').textContent=err.message;} finally{b.disabled=false;}};});
 
+// 숨은 진행자 버튼: 맨 아래 '행사운영 이동민'을 3초 안에 다섯 번 누르기
+let taps=[];
+$('#egg').onclick=()=>{const t=Date.now(); taps=taps.filter(x=>t-x<3000); taps.push(t);
+  if(taps.length>=5){taps=[]; if(location.hash==='#host'){history.replaceState(null,'',location.pathname); hostView(); galleryView();} else location.hash='host';}};
+
 // 함께 보기: #gallery (예시는 #sample)
 const TIMES={'새해 한 줄':'18:00','삼행시':'19:00','오늘의 사진':'20:00'};
 let gkind='새해 한 줄', grun=0;
@@ -288,7 +294,7 @@ async function gload(){const run=++grun, m=$('#gmsg'), box=$('#glist'), demo=loc
           if(!demo) try{const p=await call({action:'view',kind:'오늘의 사진',row:it.row,name:it.name}); if($('#big').open) $('#big img').src='data:image/jpeg;base64,'+p.photo;}catch(e){}};
         box.append(f);}
       else{const c=el('div',null,'card entry'+(it.won?' won':'')); const p=el('p',it.text); p.style.whiteSpace='pre-line'; c.append(p, el('p',(it.won?'🎉 당첨 · ':'')+it.name+' 님','tbd')); box.append(c);}});
-  }catch(err){m.textContent=err.message==='입력을 확인해 주세요.'?'함께 보기는 준비 중이에요.':err.message;}}
+  }catch(err){m.textContent=err.message==='입력을 확인해 주세요.'?'함께 보기는 준비 중이에요.':err.message==='Failed to fetch'?'연결하지 못했어요. 인터넷을 확인하고 새로고침을 눌러 주세요.':err.message;}}
 document.querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{gkind=b.dataset.k; gload();});
 $('#greload').onclick=gload;
 function galleryView(){const on=['#gallery','#sample'].includes(location.hash); $('#gallery').hidden=!on; if(on){gload(); $('#gallery').scrollIntoView();}}
