@@ -34,6 +34,11 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 .btn:disabled{opacity:.5}
 .tri{display:flex;align-items:center;gap:10px}.tri span{color:var(--gold);font-weight:800;font-size:1.2rem}
 #msg,#hmsg{min-height:1.6em;color:var(--gold);text-align:center}
+.gtabs{display:flex;gap:.4rem;margin:.6rem 0}.gtabs button{flex:1;padding:.6rem 0;background:none;border:1px solid var(--gold);color:var(--gold);border-radius:.6rem;font:inherit}.gtabs button.on{background:var(--gold);color:#1a100a;font-weight:700}
+#gmsg{min-height:1.6em;color:var(--gold);text-align:center;margin:.6rem 0}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.thumbs figure{margin:0;cursor:pointer;text-align:center;font-size:.8rem}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.5rem;display:block;border:2px solid transparent}.thumbs .won img{border-color:var(--gold)}.thumbs figure.won{border:0!important}
+#big{max-width:92vw;background:#241810;color:inherit;border:1px solid var(--gold);border-radius:.8rem;padding:.8rem;text-align:center}#big img{max-width:100%;max-height:70vh}#big::backdrop{background:rgba(0,0,0,.8)}
+.see{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:.8rem}.opens{display:flex;gap:.4rem}.opens button{flex:1;font-size:.8rem}
 .entry{margin-top:.8rem}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
 [hidden]{display:none!important}
@@ -92,12 +97,22 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
     <button class="btn" id="send">응모하기</button>
     <div id="msg" role="status"></div>
   </form>
-  <p class="sub">이름과 응모 내용은 오늘 추첨에만 쓰고, 행사 후 지웁니다.</p>
+  <a class="btn see" href="#gallery">추첨 시간에 함께 보기</a>
+  <p class="sub">추첨 시간에는 이름과 응모 내용을 참가자 모두가 함께 봐요. 오늘 행사에만 쓰고, 행사 후 지웁니다.</p>
 </section>
+
+<section id="gallery" hidden><h2>함께 보는 응모함</h2>
+  <p id="sample-note" class="tbd" hidden>예시 화면이에요. 이름과 내용은 모두 지어낸 것이에요.</p>
+  <div class="gtabs"><button type="button" data-k="새해 한 줄">새해 한 줄</button><button type="button" data-k="삼행시">삼행시</button><button type="button" data-k="오늘의 사진">오늘의 사진</button></div>
+  <button class="btn" type="button" id="greload">새로고침</button>
+  <div id="gmsg" role="status"></div><div id="glist"></div>
+</section>
+<dialog id="big"><img alt=""><p></p><button class="btn" type="button">닫기</button></dialog>
 
 <section id="host" hidden><h2>진행자 선정</h2>
   <p class="tbd">종류를 누르면 응모작이 모두 보여요. 읽어 보고 "이분 당첨"을 눌러 주세요.</p>
   <input type="password" id="key" placeholder="진행자 암호">
+  <div class="opens"><button class="btn open" type="button" data-k="새해 한 줄">새해 한 줄 공개</button><button class="btn open" type="button" data-k="삼행시">삼행시 공개</button><button class="btn open" type="button" data-k="오늘의 사진">사진 공개</button></div>
   <button class="btn load" type="button" data-k="새해 한 줄">새해 한 줄 보기</button>
   <button class="btn load" type="button" data-k="삼행시">삼행시 보기</button>
   <button class="btn load" type="button" data-k="오늘의 사진">오늘의 사진 보기</button>
@@ -169,10 +184,10 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{kind=b.datas
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==kind); $('#msg').textContent='';});
 
-function shrink(file){return new Promise((ok,no)=>{const img=new Image(), url=URL.createObjectURL(file);
-  img.onload=()=>{const r=Math.min(1,1400/Math.max(img.width,img.height)), c=document.createElement('canvas');
+function shrink(file,max=1400,q=.82){return new Promise((ok,no)=>{const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas');
     c.width=img.width*r; c.height=img.height*r; c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',.82).split(',')[1]);};
+    URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',q).split(',')[1]);};
   img.onerror=()=>no(new Error('사진을 읽지 못했어요. 다른 사진으로 해 주세요.')); img.src=url;});}
 
 async function call(body){
@@ -188,7 +203,7 @@ $('#form').onsubmit=async e=>{e.preventDefault();
     const body={action:'submit',kind,name};
     if(kind==='삼행시'){const ins=[...document.querySelectorAll('#tris input')], a=ins.map(i=>i.value.trim()); if(a.length<2) throw new Error('제시어를 두 글자 이상 적어 주세요.'); if(a.some(x=>!x)) throw new Error('모든 줄을 채워 주세요.'); const ch=[...$('#word').value.replace(/\s/g,'')]; body.text=a.map((x,i)=>ch[i]+' '+x).join('\n');}
     else if(kind==='새해 한 줄'){body.text=$('#line').value.trim(); if(!body.text) throw new Error('한 줄을 적어 주세요.');}
-    else{const f=$('#photo').files[0]; if(!f) throw new Error('사진을 골라 주세요.'); body.photo=await shrink(f);}
+    else{const f=$('#photo').files[0]; if(!f) throw new Error('사진을 골라 주세요.'); body.photo=await shrink(f); body.thumb=await shrink(f,240,.7);}
     btn.disabled=true; msg.textContent='보내는 중이에요…';
     await call(body); msg.textContent='잘 받았어요. 행운을 빌어요!';
     document.querySelectorAll('#tris input, #line, #photo').forEach(i=>i.value='');
@@ -230,6 +245,41 @@ async function load(){const run=++hrun, m=$('#hmsg'), box=$('#list'); box.textCo
       try{const p=await host({action:'photo',row:it.row,name:it.name}); img.src='data:image/jpeg;base64,'+p.photo;}
       catch(err){img.alt='사진을 불러오지 못했어요.';}}
   }catch(err){m.textContent=err.message==='입력을 확인해 주세요.'?'응모함(Apps Script)이 아직 새 버전이 아니에요. 응모 내용은 구글 시트에서 볼 수 있어요.':err.message;}}
+const opened={};
+document.querySelectorAll('.open').forEach(b=>{const label=b.textContent; b.onclick=async()=>{const k=b.dataset.k, to=!opened[k];
+  if(!confirm(k+(to?'을(를) 모두에게 공개할까요?':' 공개를 닫을까요?'))) return; b.disabled=true;
+  try{await call({action:'open',kind:k,open:to,key:$('#key').value}); opened[k]=to; b.textContent=to?label.replace('공개','닫기'):label; $('#hmsg').textContent=k+(to?' 공개했어요.':' 닫았어요.');}
+  catch(err){$('#hmsg').textContent=err.message;} finally{b.disabled=false;}};});
+
+// 함께 보기: #gallery (예시는 #sample)
+const TIMES={'새해 한 줄':'18:00','삼행시':'19:00','오늘의 사진':'20:00'};
+let gkind='새해 한 줄', grun=0;
+function pic(label,bg){const c=document.createElement('canvas'); c.width=c.height=240; const x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,240,240); x.font='110px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(label,120,125); return c.toDataURL('image/jpeg',.8).split(',')[1];}
+function sample(k){
+  if(k==='새해 한 줄') return [['김하늘','올해는 가족과 저녁을 더 자주 먹기!'],['박바다','우리 반 아이들아, 올해도 많이 웃자.'],['이산','아침 걷기 30분, 작심삼일이면 또 다시 작심하기'],['최들','지친 선생님들 모두 힘내세요. 응원합니다.']].map(([n,t],i)=>({row:i,name:n,text:t,won:i===1}));
+  if(k==='삼행시') return [['김하늘','새 새로운 해가 떴어요\n해 해처럼 환하게\n복 복 많이 받으세요'],['박바다','새 새벽부터 알람 끄고\n해 해가 중천에 일어나도\n복 복 받은 방학이다'],['이산','새 새 학기는 아직 멀었고\n해 해야 할 일도 잠시 잊고\n복 복작복작 오늘을 즐기자']].map(([n,t],i)=>({row:i,name:n,text:t,won:i===2}));
+  return [['김하늘','🎷','#5b3a22'],['박바다','🍹','#23465a'],['이산','🎤','#4a2a4f'],['최들','🕯️','#3b2f1d'],['정별','📸','#2f4a34'],['한솔','🎶','#5a2b2b']].map(([n,e,bg],i)=>({row:i,name:n,text:'',hasPhoto:true,thumb:pic(e,bg),won:i===0}));
+}
+function enlarge(src,text){const d=$('#big'); d.querySelector('img').src=src; d.querySelector('p').textContent=text; d.showModal();}
+$('#big button').onclick=()=>$('#big').close();
+async function gload(){const run=++grun, m=$('#gmsg'), box=$('#glist'), demo=location.hash==='#sample';
+  document.querySelectorAll('.gtabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===gkind));
+  box.textContent=''; box.className=''; m.textContent='불러오는 중…'; $('#sample-note').hidden=!demo;
+  try{const j=demo?{open:true,items:sample(gkind)}:await call({action:'gallery',kind:gkind}); if(run!==grun) return;
+    if(!j.open){m.textContent='아직 열리기 전이에요. '+gkind+'은(는) '+TIMES[gkind]+' 추첨 시간에 함께 봐요.'; return;}
+    m.textContent=j.items.length?gkind+' '+j.items.length+'건':'아직 응모가 없어요.';
+    if(gkind==='오늘의 사진') box.className='thumbs';
+    j.items.forEach(it=>{ if(gkind==='오늘의 사진'){const f=el('figure',null,it.won?'won':''), i=el('img'); i.alt=it.name+' 님의 사진'; if(it.thumb) i.src='data:image/jpeg;base64,'+it.thumb;
+        f.append(i, el('figcaption',(it.won?'🎉 ':'')+it.name)); f.onclick=async()=>{enlarge(i.src,it.name+' 님');
+          if(!demo) try{const p=await call({action:'view',kind:'오늘의 사진',row:it.row,name:it.name}); if($('#big').open) $('#big img').src='data:image/jpeg;base64,'+p.photo;}catch(e){}};
+        box.append(f);}
+      else{const c=el('div',null,'card entry'+(it.won?' won':'')); const p=el('p',it.text); p.style.whiteSpace='pre-line'; c.append(p, el('p',(it.won?'🎉 당첨 · ':'')+it.name+' 님','tbd')); box.append(c);}});
+  }catch(err){m.textContent=err.message==='입력을 확인해 주세요.'?'함께 보기는 준비 중이에요.':err.message;}}
+document.querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{gkind=b.dataset.k; gload();});
+$('#greload').onclick=gload;
+function galleryView(){const on=['#gallery','#sample'].includes(location.hash); $('#gallery').hidden=!on; if(on){gload(); $('#gallery').scrollIntoView();}}
+addEventListener('hashchange',galleryView); galleryView();
+
 document.querySelectorAll('.load').forEach(b=>b.onclick=()=>{hkind=b.dataset.k; $('#win').textContent=''; load();});
 </script>
 </body>
