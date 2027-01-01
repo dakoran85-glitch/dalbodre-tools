@@ -37,7 +37,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 .gtabs{display:flex;gap:.4rem;margin:.6rem 0}.gtabs button{flex:1;padding:.6rem 0;background:none;border:1px solid var(--gold);color:var(--gold);border-radius:.6rem;font:inherit}.gtabs button.on{background:var(--gold);color:#1a100a;font-weight:700}
 #gmsg{min-height:1.6em;color:var(--gold);text-align:center;margin:.6rem 0}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.thumbs figure{margin:0;cursor:pointer;text-align:center;font-size:.8rem}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.5rem;display:block;border:2px solid transparent}.thumbs .won img{border-color:var(--gold)}.thumbs figure.won{border:0!important}
-#big{max-width:92vw;background:#241810;color:inherit;border:1px solid var(--gold);border-radius:.8rem;padding:.8rem;text-align:center}#big img{max-width:100%;max-height:70vh}#big::backdrop{background:rgba(0,0,0,.8)}
+#big{max-width:92vw;background:#241810;color:inherit;border:1px solid var(--gold);border-radius:.8rem;padding:.8rem;text-align:center}#big img{max-width:100%;max-height:60vh}#big p{white-space:pre-line}#big::backdrop{background:rgba(0,0,0,.8)}
 .see{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:.8rem}.opens{display:flex;gap:.4rem}.opens button{flex:1;font-size:.8rem}
 .entry{margin-top:.8rem}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
@@ -89,6 +89,7 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
     <div data-p="오늘의 사진" hidden>
       <p>오늘 이 공간에서 담은 한 장을 올려 주세요. 올린 사진은 추첨 때 화면에 함께 보일 수 있으니, 다른 분이 나온 사진은 꼭 허락을 받아 주세요.</p>
       <input type="file" id="photo" accept="image/*">
+      <textarea id="story" maxlength="200" rows="2" placeholder="사연이나 한마디 (안 적어도 돼요)" aria-label="사진에 담긴 사연이나 한마디"></textarea>
     </div>
     <div data-p="새해 한 줄">
       <p><b>새해 다짐 또는 응원의 한 줄</b>을 남겨 주세요.</p>
@@ -203,10 +204,10 @@ $('#form').onsubmit=async e=>{e.preventDefault();
     const body={action:'submit',kind,name};
     if(kind==='삼행시'){const ins=[...document.querySelectorAll('#tris input')], a=ins.map(i=>i.value.trim()); if(a.length<2) throw new Error('제시어를 두 글자 이상 적어 주세요.'); if(a.some(x=>!x)) throw new Error('모든 줄을 채워 주세요.'); const ch=[...$('#word').value.replace(/\s/g,'')]; body.text=a.map((x,i)=>ch[i]+' '+x).join('\n');}
     else if(kind==='새해 한 줄'){body.text=$('#line').value.trim(); if(!body.text) throw new Error('한 줄을 적어 주세요.');}
-    else{const f=$('#photo').files[0]; if(!f) throw new Error('사진을 골라 주세요.'); body.photo=await shrink(f); body.thumb=await shrink(f,240,.7);}
+    else{const f=$('#photo').files[0]; if(!f) throw new Error('사진을 골라 주세요.'); body.photo=await shrink(f); body.thumb=await shrink(f,240,.7); body.text=$('#story').value.trim();}
     btn.disabled=true; msg.textContent='보내는 중이에요…';
     await call(body); msg.textContent='잘 받았어요. 행운을 빌어요!';
-    document.querySelectorAll('#tris input, #line, #photo').forEach(i=>i.value='');
+    document.querySelectorAll('#tris input, #line, #photo, #story').forEach(i=>i.value='');
   }catch(err){msg.textContent=err.message==='Failed to fetch'?'연결이 잠시 끊겼어요. 다시 눌러 주세요.':err.message;}
   finally{btn.disabled=false;}
 };
@@ -258,7 +259,7 @@ function pic(label,bg){const c=document.createElement('canvas'); c.width=c.heigh
 function sample(k){
   if(k==='새해 한 줄') return [['김하늘','올해는 가족과 저녁을 더 자주 먹기!'],['박바다','우리 반 아이들아, 올해도 많이 웃자.'],['이산','아침 걷기 30분, 작심삼일이면 또 다시 작심하기'],['최들','지친 선생님들 모두 힘내세요. 응원합니다.']].map(([n,t],i)=>({row:i,name:n,text:t,won:i===1}));
   if(k==='삼행시') return [['김하늘','새 새로운 해가 떴어요\n해 해처럼 환하게\n복 복 많이 받으세요'],['박바다','새 새벽부터 알람 끄고\n해 해가 중천에 일어나도\n복 복 받은 방학이다'],['이산','새 새 학기는 아직 멀었고\n해 해야 할 일도 잠시 잊고\n복 복작복작 오늘을 즐기자']].map(([n,t],i)=>({row:i,name:n,text:t,won:i===2}));
-  return [['김하늘','🎷','#5b3a22'],['박바다','🍹','#23465a'],['이산','🎤','#4a2a4f'],['최들','🕯️','#3b2f1d'],['정별','📸','#2f4a34'],['한솔','🎶','#5a2b2b']].map(([n,e,bg],i)=>({row:i,name:n,text:'',hasPhoto:true,thumb:pic(e,bg),won:i===0}));
+  return [['김하늘','🎷','#5b3a22'],['박바다','🍹','#23465a'],['이산','🎤','#4a2a4f'],['최들','🕯️','#3b2f1d'],['정별','📸','#2f4a34'],['한솔','🎶','#5a2b2b']].map(([n,e,bg],i)=>({row:i,name:n,text:['연주 듣다가 찰칵','오늘의 첫 잔','노래하는 순간','분위기에 반했어요','다 같이 웃은 날',''][i],hasPhoto:true,thumb:pic(e,bg),won:i===0}));
 }
 function enlarge(src,text){const d=$('#big'); d.querySelector('img').src=src; d.querySelector('p').textContent=text; d.showModal();}
 $('#big button').onclick=()=>$('#big').close();
@@ -270,7 +271,7 @@ async function gload(){const run=++grun, m=$('#gmsg'), box=$('#glist'), demo=loc
     m.textContent=j.items.length?gkind+' '+j.items.length+'건':'아직 응모가 없어요.';
     if(gkind==='오늘의 사진') box.className='thumbs';
     j.items.forEach(it=>{ if(gkind==='오늘의 사진'){const f=el('figure',null,it.won?'won':''), i=el('img'); i.alt=it.name+' 님의 사진'; if(it.thumb) i.src='data:image/jpeg;base64,'+it.thumb;
-        f.append(i, el('figcaption',(it.won?'🎉 ':'')+it.name)); f.onclick=async()=>{enlarge(i.src,it.name+' 님');
+        f.append(i, el('figcaption',(it.won?'🎉 ':'')+it.name)); f.onclick=async()=>{enlarge(i.src,(it.text?it.text+'\n':'')+it.name+' 님');
           if(!demo) try{const p=await call({action:'view',kind:'오늘의 사진',row:it.row,name:it.name}); if($('#big').open) $('#big img').src='data:image/jpeg;base64,'+p.photo;}catch(e){}};
         box.append(f);}
       else{const c=el('div',null,'card entry'+(it.won?' won':'')); const p=el('p',it.text); p.style.whiteSpace='pre-line'; c.append(p, el('p',(it.won?'🎉 당첨 · ':'')+it.name+' 님','tbd')); box.append(c);}});
