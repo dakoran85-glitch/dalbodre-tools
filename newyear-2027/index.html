@@ -34,6 +34,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 .btn:disabled{opacity:.5}
 .tri{display:flex;align-items:center;gap:10px}.tri span{color:var(--gold);font-weight:800;font-size:1.2rem}
 #msg,#hmsg{min-height:1.6em;color:var(--gold);text-align:center}
+.entry{margin-top:.8rem}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
 [hidden]{display:none!important}
 footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
@@ -94,12 +95,13 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
   <p class="sub">이름과 응모 내용은 오늘 추첨에만 쓰고, 행사 후 지웁니다.</p>
 </section>
 
-<section id="host" hidden><h2>진행자 추첨</h2>
+<section id="host" hidden><h2>진행자 선정</h2>
+  <p class="tbd">종류를 누르면 응모작이 모두 보여요. 읽어 보고 "이분 당첨"을 눌러 주세요.</p>
   <input type="password" id="key" placeholder="진행자 암호">
-  <button class="btn draw" type="button" data-k="새해 한 줄">새해 한 줄 뽑기</button>
-  <button class="btn draw" type="button" data-k="삼행시">삼행시 뽑기</button>
-  <button class="btn draw" type="button" data-k="오늘의 사진">오늘의 사진 뽑기</button>
-  <div id="hmsg" role="status"></div><div id="win"></div>
+  <button class="btn load" type="button" data-k="새해 한 줄">새해 한 줄 보기</button>
+  <button class="btn load" type="button" data-k="삼행시">삼행시 보기</button>
+  <button class="btn load" type="button" data-k="오늘의 사진">오늘의 사진 보기</button>
+  <div id="hmsg" role="status"></div><div id="win"></div><div id="list"></div>
 </section>
 
 <footer>주최 실천교육교사모임 · 주관 김다정과 악기들 · 함께 파스텔브릿지<br>행사운영 이동민 · 공연기획 정종우</footer>
@@ -197,14 +199,38 @@ $('#form').onsubmit=async e=>{e.preventDefault();
 // 진행자 화면: 주소 끝에 #host 를 붙여 열기
 function hostView(){$('#host').hidden=location.hash!=='#host'; if(!$('#host').hidden) $('#host').scrollIntoView();}
 addEventListener('hashchange',hostView); hostView();
-document.querySelectorAll('.draw').forEach(b=>b.onclick=async()=>{const m=$('#hmsg'), w=$('#win'); b.disabled=true; w.textContent=''; m.textContent='두근두근…';
-  try{const j=await call({action:'draw',key:$('#key').value,kind:b.dataset.k});
-    m.textContent='남은 응모 '+j.left+'건';
-    const c=el('div',null,'card'); c.style.textAlign='center'; c.append(el('h2',j.name+' 님'), el('p',j.kind,'tbd'));
-    if(j.text){const p=el('p',j.text); p.style.whiteSpace='pre-line'; c.append(p);}
-    if(j.photo){const i=el('img',null,'p'); i.src='data:image/jpeg;base64,'+j.photo; c.append(i);}
-    w.append(c);
-  }catch(err){m.textContent=err.message;} finally{b.disabled=false;}});
+let hkind='', hrun=0;
+async function host(body){const j=await call(Object.assign({key:$('#key').value,kind:hkind},body));
+  if(!j.ok) throw new Error(j.error); return j;}
+function winner(it,src){const w=$('#win'); w.textContent='';
+  const c=el('div',null,'card won'); c.append(el('p','오늘의 당첨','tbd'), el('h2',it.name+' 님'));
+  if(it.text){const p=el('p',it.text); p.style.whiteSpace='pre-line'; c.append(p);}
+  if(src){const i=el('img',null,'p'); i.src=src; c.append(i);}
+  w.append(c); w.scrollIntoView({behavior:'smooth'});}
+async function load(){const run=++hrun, m=$('#hmsg'), box=$('#list'); box.textContent=''; m.textContent='불러오는 중…';
+  try{const j=await host({action:'list'}); if(run!==hrun) return;
+    if(!j.items) throw new Error('응모함(Apps Script)이 아직 새 버전이 아니에요.');
+    m.textContent=hkind+' '+j.items.length+'건';
+    const photos=[];
+    j.items.forEach(it=>{const c=el('div',null,'card entry'); c.append(el('h3',it.name+' 님'));
+      let img=null;
+      if(it.text){const p=el('p',it.text); p.style.whiteSpace='pre-line'; c.append(p);}
+      if(it.hasPhoto){img=el('img',null,'p'); img.alt='사진 불러오는 중…'; c.append(img); photos.push([it,img]);}
+      if(it.wonIn && !it.won) c.append(el('p',it.wonIn+'에서 이미 당첨','tbd'));
+      else{const b=el('button',it.won?'당첨 취소':'이분 당첨','btn'); b.type='button';
+        b.onclick=async()=>{ if(!confirm(it.name+' 님 '+(it.won?'당첨을 취소할까요?':'당첨으로 정할까요?'))) return; b.disabled=true;
+          try{await host({action:'pick',row:it.row,name:it.name,cancel:it.won});
+            if(it.won) $('#win').textContent=''; else winner(it, img&&img.src.startsWith('data:')?img.src:'');
+            const y=!it.won; await load(); if(y) $('#win').scrollIntoView();
+          }catch(err){m.textContent=err.message; b.disabled=false;}};
+        c.append(b);}
+      if(it.won) c.classList.add('won');
+      box.append(c);});
+    for(const [it,img] of photos){ if(run!==hrun) return;
+      try{const p=await host({action:'photo',row:it.row,name:it.name}); img.src='data:image/jpeg;base64,'+p.photo;}
+      catch(err){img.alt='사진을 불러오지 못했어요.';}}
+  }catch(err){m.textContent=err.message==='입력을 확인해 주세요.'?'응모함(Apps Script)이 아직 새 버전이 아니에요. 응모 내용은 구글 시트에서 볼 수 있어요.':err.message;}}
+document.querySelectorAll('.load').forEach(b=>b.onclick=()=>{hkind=b.dataset.k; $('#win').textContent=''; load();});
 </script>
 </body>
 </html>
