@@ -42,6 +42,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 #egg{cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}#egg{display:inline-block;padding:8px 2px}
 #mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:8px 12px;border-radius:999px;border:1px solid var(--gold);background:rgba(26,16,10,.92);color:var(--gold);font-size:.8rem}
+#enter{position:fixed;inset:0;z-index:50;background:rgba(22,14,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}#enter[hidden]{display:none}#enter p{font-size:1.6rem;font-weight:700;margin:0}#enter .btn{width:auto;padding:14px 24px}#quiet{background:none;border:0;color:var(--ink);opacity:.7;text-decoration:underline;font:inherit;font-size:.85rem}
 .entry{margin-top:.8rem}.del{display:block;width:100%;margin-top:.5rem;padding:.6rem;background:none;border:1px solid #b9685a;color:#e79a8a;border-radius:8px}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
 [hidden]{display:none!important}
@@ -128,7 +129,8 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
 <footer>주최 <a href="https://www.instagram.com/koreateachersorg/" target="_blank" rel="noopener">실천교육교사모임</a> · 주관 <a href="https://www.instagram.com/daraekkung/" target="_blank" rel="noopener">김다정</a>과 악기들 · 함께 <a href="https://www.instagram.com/pastel_bridge.official/" target="_blank" rel="noopener">파스텔브릿지</a><br><span id="egg">행사운영</span> <a href="https://www.instagram.com/dongmiiiiin/" target="_blank" rel="noopener">이동민</a> · 공연기획 <a href="https://www.instagram.com/bluezy_note/" target="_blank" rel="noopener">정종우</a><br>배경 음악 · 노래 이동민 · 피아노 허지현</footer>
 </main>
 <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
-<button type="button" id="mute">🔇 음악 끄기</button>
+<button type="button" id="mute">🎵 음악 켜기</button>
+<div id="enter" hidden><p>다정한 음악의 밤</p><button type="button" class="btn">🎵 음악과 함께 들어가기</button><button type="button" id="quiet">음악 없이 보기</button></div>
 <script>
 /* ───────── 여기만 고치면 됩니다 ───────── */
 const API = "https://script.google.com/macros/s/AKfycbxywaRX0_nkU-xmAgkW_Bil1g_Pd7efvQuXRswAbFrio0gooXfOCmQuEmWnfuq9hI30/exec";   // Apps Script 웹앱 주소 (…/exec)
@@ -307,16 +309,17 @@ addEventListener('hashchange',galleryView); galleryView();
 
 document.querySelectorAll('.load').forEach(b=>b.onclick=()=>{hkind=b.dataset.k; $('#win').textContent=''; load();});
 
-// 배경 음악: 열 때마다 '켜짐'이 기본. 브라우저가 자동재생을 막으면 첫 터치 때 시작합니다.
-const bgm=$('#bgm'), mute=$('#mute');
+// 배경 음악: 켜짐이 기본. 브라우저가 자동재생을 막으면 입장 화면을 한 번 눌러 시작합니다.
+const bgm=$('#bgm'), mute=$('#mute'), enter=$('#enter');
 let want=!['#host','#gallery','#sample'].includes(location.hash);
 bgm.volume=.6;
-function label(){mute.textContent=want?'🔇 음악 끄기':'🎵 음악 켜기';}
-function play(){bgm.play().catch(()=>{});}
-mute.onclick=()=>{want=!want; want?play():bgm.pause(); label();};
-addEventListener('click',e=>{if(want&&bgm.paused&&!(e.target.closest&&e.target.closest('#mute'))) play();},true);
-addEventListener('visibilitychange',()=>{if(document.hidden) bgm.pause(); else if(want) play();});
-label(); if(want) play();
+function label(){mute.textContent=bgm.paused?'🎵 음악 켜기':'🔇 음악 끄기';}
+function play(){return bgm.play();}
+bgm.onplay=()=>{label(); enter.hidden=true;}; bgm.onpause=label;
+mute.onclick=()=>{want=bgm.paused; want?play().catch(()=>{}):bgm.pause();};
+enter.onclick=e=>{enter.hidden=true; want=e.target.id!=='quiet'; if(want) play().catch(()=>{});};
+addEventListener('visibilitychange',()=>{if(document.hidden) bgm.pause(); else if(want) play().catch(()=>{});});
+label(); if(want) play().catch(err=>{if(err.name==='NotAllowedError') enter.hidden=false;});
 </script>
 </body>
 </html>
