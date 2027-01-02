@@ -41,6 +41,7 @@ input[type=text],input[type=password],textarea{width:100%;background:#120c07;col
 .see{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:.8rem}.opens{display:flex;gap:.4rem}.opens button{flex:1;font-size:.8rem}
 #egg{cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 footer a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}#egg{display:inline-block;padding:8px 2px}
+#mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:8px 12px;border-radius:999px;border:1px solid var(--gold);background:rgba(26,16,10,.92);color:var(--gold);font-size:.8rem}
 .entry{margin-top:.8rem}.del{display:block;width:100%;margin-top:.5rem;padding:.6rem;background:none;border:1px solid #b9685a;color:#e79a8a;border-radius:8px}.won{border:2px solid var(--gold)!important;text-align:center}
 img.p{max-width:100%;border-radius:8px;margin-top:8px}
 [hidden]{display:none!important}
@@ -124,8 +125,10 @@ footer{text-align:center;color:var(--sub);font-size:.8rem;padding:48px 20px 0}
   <div id="hmsg" role="status"></div><div id="win"></div><div id="list"></div>
 </section>
 
-<footer>주최 <a href="https://www.instagram.com/koreateachersorg/" target="_blank" rel="noopener">실천교육교사모임</a> · 주관 <a href="https://www.instagram.com/daraekkung/" target="_blank" rel="noopener">김다정</a>과 악기들 · 함께 <a href="https://www.instagram.com/pastel_bridge.official/" target="_blank" rel="noopener">파스텔브릿지</a><br><span id="egg">행사운영</span> <a href="https://www.instagram.com/dongmiiiiin/" target="_blank" rel="noopener">이동민</a> · 공연기획 <a href="https://www.instagram.com/bluezy_note/" target="_blank" rel="noopener">정종우</a></footer>
+<footer>주최 <a href="https://www.instagram.com/koreateachersorg/" target="_blank" rel="noopener">실천교육교사모임</a> · 주관 <a href="https://www.instagram.com/daraekkung/" target="_blank" rel="noopener">김다정</a>과 악기들 · 함께 <a href="https://www.instagram.com/pastel_bridge.official/" target="_blank" rel="noopener">파스텔브릿지</a><br><span id="egg">행사운영</span> <a href="https://www.instagram.com/dongmiiiiin/" target="_blank" rel="noopener">이동민</a> · 공연기획 <a href="https://www.instagram.com/bluezy_note/" target="_blank" rel="noopener">정종우</a><br>배경 음악 · 노래 이동민 · 피아노 허지현</footer>
 </main>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button type="button" id="mute">🎵 음악 켜기</button>
 <script>
 /* ───────── 여기만 고치면 됩니다 ───────── */
 const API = "https://script.google.com/macros/s/AKfycbxywaRX0_nkU-xmAgkW_Bil1g_Pd7efvQuXRswAbFrio0gooXfOCmQuEmWnfuq9hI30/exec";   // Apps Script 웹앱 주소 (…/exec)
@@ -303,6 +306,18 @@ function galleryView(){const on=['#gallery','#sample'].includes(location.hash); 
 addEventListener('hashchange',galleryView); galleryView();
 
 document.querySelectorAll('.load').forEach(b=>b.onclick=()=>{hkind=b.dataset.k; $('#win').textContent=''; load();});
+
+// 배경 음악: 바로 재생해 보고, 브라우저가 막으면 첫 터치 때 시작. 한 번 끄면 계속 꺼 둡니다.
+const bgm=$('#bgm'), mute=$('#mute');
+const store={get(){try{return localStorage.getItem('bgm')}catch(e){return null}}, set(v){try{localStorage.setItem('bgm',v)}catch(e){}}};
+let want=store.get()!=='off' && !['#host','#gallery','#sample'].includes(location.hash);
+bgm.volume=.6;
+function play(){bgm.play().catch(()=>{});}
+bgm.onplay=()=>mute.textContent='🔇 음악 끄기'; bgm.onpause=()=>mute.textContent='🎵 음악 켜기';
+mute.onclick=()=>{if(bgm.paused){want=true; store.set('on'); play();} else{want=false; store.set('off'); bgm.pause();}};
+addEventListener('click',e=>{if(want&&bgm.paused&&!(e.target.closest&&e.target.closest('#mute'))) play();},true);
+addEventListener('visibilitychange',()=>{if(document.hidden) bgm.pause(); else if(want) play();});
+if(want) play();
 </script>
 </body>
 </html>
